@@ -1,8 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
 // Runs against the production build. Locally: npm run build && npm run preview (port 4500).
-// In CI (CI=true) Playwright starts the preview itself.
+// In CI (CI=true) Playwright starts the preview itself, unless BASE_URL points at a deployed site.
 const ci = !!process.env.CI;
+const live = !!process.env.BASE_URL; // testing a deployed site: no local server
 export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
@@ -15,5 +16,5 @@ export default defineConfig({
     // Real GPU on Windows dev machines; Linux CI falls back to Chromium's software WebGL.
     launchOptions: { args: process.platform === 'win32' ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : [] },
   },
-  ...(ci ? { webServer: { command: 'npm run preview', url: 'http://127.0.0.1:4500', reuseExistingServer: false, timeout: 60_000 } } : {}),
+  ...(ci && !live ? { webServer: { command: 'npm run preview', url: 'http://127.0.0.1:4500', reuseExistingServer: false, timeout: 60_000 } } : {}),
 });

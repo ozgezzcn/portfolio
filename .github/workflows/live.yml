@@ -1,0 +1,48 @@
+# Verifies the live site from outside: after every successful production deployment, or on demand.
+name: Live verification
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      preview_url:
+        description: A preview deployment URL to check for noindex (optional)
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Wait for the deployment to be served
+        run: sleep 30
+      - name: HTTP, headers, SEO and links
+        run: node tests/live-check.mjs "$SITE_URL" "${{ inputs.preview_url }}"
+      - run: npx playwright install --with-deps chromium
+      - name: E2E suite against the live site
+        run: npx playwright test --grep-invert "scroll recording"
+        env:
+          BASE_URL: ${{ vars.SITE_URL }}
+      - name: Lighthouse, 3 runs
+        run: for i in 1 2 3; do echo "== run $i"; node tests/lighthouse.mjs "$SITE_URL"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: qa-artifacts/lighthouse/
+          retention-days: 30
