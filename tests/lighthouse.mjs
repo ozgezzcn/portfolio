@@ -10,7 +10,9 @@ const base = process.argv[2] ?? 'http://127.0.0.1:4500';
 const routes = (process.argv[3] ?? 'home,tr,work/kesfiyat,work/event-driven-alert-processing').split(',');
 const out = path.resolve('qa-artifacts/lighthouse');
 fs.mkdirSync(out, { recursive: true });
-const chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), chromeFlags: ['--headless=new', '--use-angle=d3d11', '--enable-gpu'] });
+// Windows dev machine: real GPU. Linux CI runners: no GPU, and Ubuntu 24.04 blocks Chrome's sandbox.
+const flags = process.platform === 'win32' ? ['--headless=new', '--use-angle=d3d11', '--enable-gpu'] : ['--headless=new', '--no-sandbox'];
+const chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), chromeFlags: flags });
 const rows = [];
 for (const r of routes) {
   for (const formFactor of ['mobile', 'desktop']) {
