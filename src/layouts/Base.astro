@@ -1,0 +1,84 @@
+---
+import '../styles/global.css';
+import Fonts from '../components/Fonts.astro';
+import type { Locale } from '../content/types';
+import { getDict, htmlLang, localePath, otherLocale, stripLocale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  /** Extra class on <body> so page-level styles stay scoped without :has(). */
+  bodyClass?: string;
+  noindex?: boolean;
+  /** Open Graph type: the home pages are a profile, case studies are articles. */
+  ogType?: 'website' | 'profile' | 'article';
+  /** schema.org objects, emitted as one JSON-LD graph. */
+  jsonLd?: Record<string, unknown>[];
+}
+const { locale, title, description, bodyClass, noindex = false, ogType = 'website', jsonLd = [] } = Astro.props;
+const t = getDict(locale);
+const path = stripLocale(Astro.url.pathname);
+const site = Astro.site ?? new URL('http://127.0.0.1:4500');
+const canonical = new URL(localePath(locale, path), site).href;
+const alt = otherLocale(locale);
+const altHref = new URL(localePath(alt, path), site).href;
+const enHref = new URL(localePath('en', path), site).href;
+const ogAlt = locale === 'tr'
+  ? 'Özgenur Özcan — Yazılım Mühendisi · C# / .NET, Backend ve Siber Güvenlik Ürünleri'
+  : 'Özgenur Özcan — Software Engineer · C# / .NET, Backend and Security Products';
+const ogImage = new URL(`/og/og-${locale}.png`, site).href;
+const ld = jsonLd.length ? JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLd }).replace(/</g, '\\u003c') : '';
+---
+<!doctype html>
+<html lang={htmlLang[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#060b16" />
+    <meta name="color-scheme" content="dark" />
+    {noindex ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={canonical} />
+        <link rel="alternate" hreflang={htmlLang[locale]} href={canonical} />
+        <link rel="alternate" hreflang={htmlLang[alt]} href={altHref} />
+        <link rel="alternate" hreflang="x-default" href={enHref} />
+      </>
+    )}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Özgenur Özcan" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale === 'tr' ? 'tr_TR' : 'en_US'} />
+    <meta property="og:locale:alternate" content={locale === 'tr' ? 'en_US' : 'tr_TR'} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {ld && <script type="application/ld+json" set:html={ld} />}
+    <Fonts />
+    <script is:inline>
+      // Runs before first paint: opt in to JS-only styles without layout shift.
+      (function () {
+        const d = document.documentElement;
+        d.classList.add('js');
+        if ('IntersectionObserver' in window) {
+          d.classList.add('reveal-ready');
+          // Safety net: if the page script never boots, never leave content hidden.
+          setTimeout(function () { if (!d.classList.contains('story-ready')) d.classList.remove('reveal-ready'); }, 3500);
+        }
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#content">{t.a11y.skip}</a>
+    <slot />
+  </body>
+</html>

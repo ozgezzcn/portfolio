@@ -1,0 +1,429 @@
+---
+/**
+ * 04 · Engineering Lab. A light "instrument" surface inside the dark site: a browser simulation of a
+ * partitioned event pipeline (synthetic data), kept visibly separate from the measured results of the
+ * real proof of concept. The view (scripts/lab/view.ts) is lazy-mounted by story.ts; without JS the
+ * stages and their explanation remain readable.
+ */
+import type { Locale } from '../../content/types';
+import { getDict, localePath } from '../../i18n';
+import { projects } from '../../content/shared';
+import { labStrings } from '../../scripts/lab/strings';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = getDict(locale);
+const l = t.lab;
+const strings = labStrings(l, locale);
+const acts = [
+  { act: 'play', label: l.controls.pause, hint: l.hints.pause, pressed: 'true' },
+  { act: 'worker', label: l.controls.stopWorker, hint: l.hints.stopWorker, pressed: 'false' },
+  { act: 'poison', label: l.controls.poison, hint: l.hints.poison },
+  { act: 'burst', label: l.controls.burst, hint: l.hints.burst },
+] as const;
+const stats = [
+  { k: 'ingested', label: l.stats.ingested },
+  { k: 'delivered', label: l.stats.delivered },
+  { k: 'alerts', label: l.stats.alerts },
+  { k: 'redelivered', label: l.stats.redelivered },
+  { k: 'dlq', label: l.stats.dlq, help: l.statHelp.dlq },
+  { k: 'inv', label: l.stats.invariant, help: l.statHelp.invariant, init: '0 / 0' },
+];
+const legend = [
+  ['event', l.help.legend.event], ['alert', l.help.legend.alert], ['retry', l.help.legend.retry],
+  ['malformed', l.help.legend.malformed], ['dlq', l.help.legend.dlq], ['down', l.help.legend.down],
+] as const;
+const nats = projects.find((p) => p.id === 'nats')!;
+const id = (s: string) => `lab-${s}-${locale}`;
+---
+<section class="lab chapter" id="lab" data-chapter="lab" aria-labelledby="lab-title">
+  <div class="wrap">
+    <header class="lab__head">
+      <div>
+        <p class="eyebrow" data-reveal><span class="eyebrow__n">04</span>{t.nav.chapters[3]!.label}</p>
+        <h2 class="display" id="lab-title" data-reveal-lines>{l.title}</h2>
+      </div>
+      <p class="lede" data-reveal><span class="lede__long">{l.lede}</span><span class="lede__short">{l.ledeShort}</span></p>
+    </header>
+
+    <div class="instrument" data-lab data-reveal>
+      <div class="instrument__bar">
+        <p class="badge badge--sim"><span class="badge__glyph" aria-hidden="true"></span>{l.simBadge}</p>
+        <p class="instrument__note">{l.simNote}</p>
+      </div>
+
+      <div class="controls" role="group" aria-label={l.controlsLabel}>
+        {acts.map((a) => (
+          <div class="ctl" data-ctl={a.act}>
+            <button type="button" class="ctl__btn" data-act={a.act} data-state={a.act === 'play' ? 'playing' : a.act === 'worker' ? 'up' : undefined} aria-pressed={'pressed' in a ? a.pressed : undefined} aria-describedby={id(`hint-${a.act}`)}>
+              <svg class="ctl__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                {a.act === 'play' && (<><path class="i-pause" d="M5 3.5v9M11 3.5v9" /><path class="i-play" d="M5 3l8 5-8 5z" /></>)}
+                {a.act === 'worker' && (<><rect class="i-stop" x="3.5" y="3.5" width="9" height="9" rx="1.5" /><path class="i-restart" d="M12.6 8.6A4.6 4.6 0 1 1 11 4.4M11.4 1.8v2.9H8.5" /></>)}
+                {a.act === 'poison' && <path d="M8 2.2 13.8 8 8 13.8 2.2 8z" />}
+                {a.act === 'burst' && <path d="M3 13.5V10M6.5 13.5V6.5M10 13.5V2.5M13.5 13.5V8" />}
+              </svg>
+              <span data-label>{a.label}</span>
+            </button>
+            <span class="ctl__hint" id={id(`hint-${a.act}`)} data-hint={a.act}>{a.hint}</span>
+          </div>
+        ))}
+      </div>
+
+      <div class="status" role="group" aria-label={l.status.label}>
+        <p class="pill" data-pill="workers" data-kind="ok"><span class="pill__icon" aria-hidden="true">●</span><span>{l.status.normal}</span></p>
+        <p class="pill" data-pill="retry" data-kind="idle"><span class="pill__icon" aria-hidden="true">–</span><span>{l.status.retryIdle}</span></p>
+      </div>
+      <p class="instrument__reduced" data-lab-reduced hidden>{l.reducedNote}</p>
+
+      <div class="instrument__grid">
+        <div class="view">
+          <div class="view__plot">
+            <canvas class="view__canvas" data-lab-canvas aria-hidden="true"></canvas>
+          </div>
+          <ol class="stages" aria-label={l.stagesLabel}>
+            {l.stages.map((s, i) => (
+              <li>
+                <button type="button" class="stage-btn" data-stage-btn aria-pressed={i === 0 ? 'true' : 'false'}>
+                  <span class="stage-btn__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="stage-btn__label">{s.label}</span>
+                </button>
+                <p class="stage-nojs">{s.detail}</p>
+              </li>
+            ))}
+          </ol>
+          <div class="detail">
+            <p class="detail__k" data-detail-k>01 · {l.stages[0]!.label}</p>
+            <p class="detail__t" data-detail-t>{l.stages[0]!.detail}</p>
+            <p class="detail__m" data-detail-m></p>
+          </div>
+        </div>
+
+        <div class="side">
+          <div class="ledger">
+            <dl class="stats">
+            {stats.map((s) => (
+              <div class={`stat stat--${s.k}`}>
+                <dt>{s.label}</dt>
+                <dd class="stat__v" data-stat={s.k}>{s.init ?? '0'}</dd>
+                {s.help && <dd class="stat__help">{s.help}</dd>}
+              </div>
+            ))}
+          </dl>
+          <p class="acct" data-acct></p>
+          </div>
+
+          <div class="tele">
+            <figure class="spark">
+              <figcaption><span>{l.telemetry.rate}</span><b data-tele="rate">0{l.telemetry.perSecond}</b></figcaption>
+              <div class="spark__plot">
+                <span class="spark__y spark__y--max" data-tele-max="rate">5</span>
+                <span class="spark__y spark__y--zero">0</span>
+                <svg viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <line class="spark__grid" x1="0" y1="4" x2="200" y2="4" /><line class="spark__base" x1="0" y1="46" x2="200" y2="46" />
+                  <polygon class="spark__area" data-area="rate" points="0,46 200,46" />
+                  <polyline class="spark__line" data-spark="rate" points="0,46 200,46" />
+                </svg>
+              </div>
+              <p class="spark__x" aria-hidden="true"><span>{l.telemetry.ago}</span><span>{l.telemetry.now}</span></p>
+            </figure>
+            <figure class="spark spark--depth">
+              <figcaption><span>{l.telemetry.depth}</span><b data-tele="depth">0</b></figcaption>
+              <div class="spark__plot">
+                <span class="spark__y spark__y--max" data-tele-max="depth">5</span>
+                <span class="spark__y spark__y--zero">0</span>
+                <svg viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <line class="spark__grid" x1="0" y1="4" x2="200" y2="4" /><line class="spark__base" x1="0" y1="46" x2="200" y2="46" />
+                  <polygon class="spark__area" data-area="depth" points="0,46 200,46" />
+                  <polyline class="spark__line" data-spark="depth" points="0,46 200,46" />
+                </svg>
+                <div class="spark__marks" data-marks aria-hidden="true"></div>
+              </div>
+              <p class="spark__x" aria-hidden="true"><span>{l.telemetry.ago}</span><span>{l.telemetry.now}</span></p>
+            </figure>
+            <p class="tele__note">{l.telemetry.window}</p>
+          </div>
+
+          <div class="log">
+            <h3 class="log__title">{l.logTitle}</h3>
+            <ol class="log__list" data-log><li class="log__empty" data-log-empty>{l.logEmpty}</li></ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="alerts">
+        <h3 class="alerts__title">{l.alertsTitle}</h3>
+        <p class="alerts__empty" data-alerts-empty>{l.alertsEmpty}</p>
+        <ol class="alerts__list" data-alerts></ol>
+      </div>
+
+      <details class="help">
+        <summary>{l.help.summary}</summary>
+        <div class="help__body">
+          <ul class="legend">
+            {legend.map(([k, text]) => <li><i class={`g g--${k}`} aria-hidden="true"></i>{text}</li>)}
+          </ul>
+          <dl class="terms">
+            {l.help.terms.map((term) => <div><dt>{term.k}</dt><dd>{term.v}</dd></div>)}
+          </dl>
+        </div>
+      </details>
+
+      <p class="visually-hidden" role="status" aria-live="polite" data-lab-live></p>
+      <noscript><p class="instrument__noscript">{l.noscript}</p></noscript>
+      <script type="application/json" data-lab-strings set:html={JSON.stringify(strings)} />
+    </div>
+
+    <aside class="measured" data-reveal aria-labelledby={id('measured')}>
+      <div class="measured__head">
+        <p class="badge badge--measured"><span aria-hidden="true">✓</span>{l.measuredBadge}</p>
+        <h3 class="measured__title" id={id('measured')}>{l.measuredTitle}</h3>
+        <p class="measured__note">{l.measuredNote} {l.measuredContext}</p>
+        <a class="link measured__link" href={localePath(locale, `/work/${nats.slug}/`)}>{l.caseLink}<span aria-hidden="true">→</span></a>
+      </div>
+      <dl class="measured__grid">
+        {l.measured.map((m) => (<div><dt>{m.k}</dt><dd>{m.v}</dd></div>))}
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<style>
+  /* ---------- head (dark) ---------- */
+  .lab__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px clamp(32px, 5vw, 96px); align-items: end; }
+  .lab__head .display { margin-top: 20px; }
+  .lede__short { display: none; }
+
+  /* ---------- the instrument: a light surface inside the dark site ---------- */
+  /*
+   * The paper is pulled 3 % toward the navy surface and the cards 50 % from white toward the paper, so
+   * the instrument reads as lit paper rather than a white hole in the page. A navy bezel (the --surface
+   * of the measured panel below) carries the dark page into the light surface instead of a hard edge.
+   * Every ink colour stays AA on both (lowest: --ok-ink 4.5:1 on the paper, --ink-subtle 4.8:1).
+   */
+  .instrument {
+    --i-paper: var(--paper);
+    --i-card: var(--paper-2);
+    margin-top: clamp(32px, 4.5vw, 56px); padding: clamp(14px, 1.8vw, 24px);
+    background: var(--i-paper); color: var(--ink); border-radius: var(--radius); color-scheme: light;
+    box-shadow:
+      0 0 0 1px var(--line-strong), 0 0 0 7px var(--surface), 0 0 0 8px var(--line),
+      0 30px 80px -40px rgba(0, 0, 0, 0.7);
+  }
+  @supports (color: color-mix(in srgb, red 50%, blue)) {
+    .instrument {
+      --i-paper: color-mix(in srgb, var(--paper) 97%, var(--surface-2));
+      --i-card: color-mix(in srgb, var(--paper-2) 50%, var(--paper));
+    }
+  }
+  .instrument :focus-visible { outline-color: var(--blue-ink); }
+  .instrument__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+  .instrument__note { font-size: var(--fs-small); line-height: 1.45; color: var(--ink-muted); }
+  .instrument__reduced { margin-top: 12px; font-size: var(--fs-small); color: var(--ink-muted); }
+  .instrument__noscript { margin-top: 16px; font-size: var(--fs-small); color: var(--ink-muted); }
+
+  .badge { display: inline-flex; align-items: center; gap: 9px; padding: 7px 12px; border-radius: 4px; font: 500 var(--fs-label)/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+  .badge--sim { color: var(--ink); border: 1px dashed var(--ink-subtle); background: var(--i-card); }
+  .badge__glyph { width: 9px; height: 9px; border: 1.5px dashed currentColor; border-radius: 50%; }
+
+  /* Controls: a label plus one line on what the action will do. The whole card is the hit area. */
+  .controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  .ctl { position: relative; display: flex; flex-direction: column; gap: 3px; min-height: 64px; padding: 12px 14px; background: var(--i-card); border: 1px solid var(--ink-line); border-radius: var(--radius-sm); transition: border-color .2s, background-color .2s; }
+  .ctl:hover { border-color: var(--ink-muted); }
+  .ctl:has(.ctl__btn:focus-visible) { outline: 2px solid var(--blue-ink); outline-offset: 2px; }
+  .ctl__btn { display: flex; align-items: center; gap: 9px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 15px/1.25 var(--sans); text-align: left; cursor: pointer; }
+  .ctl__btn::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .ctl__btn:focus-visible { outline: none; }
+  .ctl__icon { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  .ctl__hint { font-size: 13px; line-height: 1.35; color: var(--ink-subtle); }
+  .i-play, [data-state='paused'] .i-pause, .i-restart, [data-state='down'] .i-stop { display: none; }
+  [data-state='paused'] .i-play, [data-state='down'] .i-restart { display: inline; }
+  [data-state='paused'] .i-play { fill: currentColor; }
+  .ctl[data-ctl='worker']:has([data-state='down']) { border: 1px dashed var(--danger-ink); background: #fff6f5; }
+  .ctl[data-ctl='worker'] [data-state='down'] { color: var(--danger-ink); }
+  .ctl[data-ctl='poison'] .ctl__icon { stroke: var(--danger-ink); }
+
+  /* Status pills: icon + text + border style; never colour alone. */
+  .status { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 5px 11px; border-radius: 4px; border: 1px solid var(--ink-line); background: var(--i-card); font-size: var(--fs-small); font-weight: 500; line-height: 1.3; color: var(--ink-muted); }
+  .pill__icon { font-family: var(--mono); font-size: 12px; width: 1em; text-align: center; }
+  .pill[data-kind='ok'], .pill[data-kind='back'] { color: var(--ok-ink); border-color: rgba(0, 117, 108, 0.35); }
+  .pill[data-kind='warn'], .pill[data-kind='retry'] { color: var(--warn-ink); border-color: rgba(138, 80, 0, 0.4); background: #fffaf0; }
+  .pill[data-kind='bad'] { color: var(--danger-ink); border: 1px dashed var(--danger-ink); background: #fff6f5; }
+  .pill[data-kind='dlq'] { color: var(--danger-ink); border-color: rgba(180, 35, 24, 0.35); }
+
+  /* ---------- main grid ---------- */
+  .instrument__grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; margin-top: 14px; align-items: start; }
+  .view { min-width: 0; background: var(--i-card); border: 1px solid var(--ink-line); border-radius: var(--radius-sm); overflow: hidden; }
+  .view__plot { background-image: linear-gradient(var(--i-paper) 1px, transparent 1px), linear-gradient(90deg, var(--i-paper) 1px, transparent 1px); background-size: 24px 24px; }
+  .view__canvas { width: 100%; height: clamp(360px, 30vw, 430px); }
+  .stages { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--ink-line); }
+  .stage-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: 52px; padding: 8px 4px;
+    background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; color: var(--ink-muted); font: 500 14px/1.2 var(--sans);
+    transition: color .2s, background-color .2s, border-color .2s;
+  }
+  .stage-btn__n { font: 500 11px/1 var(--mono); color: var(--ink-subtle); }
+  .stage-btn:hover { color: var(--ink); background: var(--i-paper); }
+  .stage-btn[aria-pressed='true'] { color: var(--blue-ink); font-weight: 650; border-bottom-color: var(--blue-ink); background: rgba(36, 86, 214, 0.06); }
+  .stage-btn[aria-pressed='true'] .stage-btn__n { color: var(--blue-ink); }
+  .stage-btn:focus-visible { outline-offset: -3px; }
+  .stage-nojs { display: none; }
+  .detail { padding: 14px 16px 16px; border-top: 1px solid var(--ink-line); }
+  .detail__k { font: 500 var(--fs-label)/1.3 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--blue-ink); }
+  .detail__t { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+  .detail__m { margin-top: 6px; min-height: 1.4em; font: 13px/1.4 var(--mono); color: var(--ink-muted); }
+
+  /* ---------- side: counters, accounting, telemetry, log ---------- */
+  .side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .ledger { display: flex; flex-direction: column; gap: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; background: var(--ink-line); border: 1px solid var(--ink-line); border-radius: var(--radius-sm); overflow: hidden; }
+  .stat { display: flex; flex-direction: column; background: var(--i-card); padding: 10px 10px 11px; min-width: 0; }
+  .stat dt { font: 500 11px/1.25 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-subtle); }
+  .stat dd { margin: 0; }
+  .stat__v { margin-top: 4px !important; font: 600 22px/1.1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .stat__help { margin-top: 5px !important; font-size: 12.5px; line-height: 1.35; color: var(--ink-muted); }
+  .stat--dlq, .stat--inv { grid-column: span 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; }
+  .stat--dlq dt, .stat--inv dt { grid-row: 1; }
+  .stat--dlq .stat__v, .stat--inv .stat__v { grid-row: 1 / 3; grid-column: 2; align-self: center; margin: 0 !important; }
+  .stat--dlq .stat__help, .stat--inv .stat__help { grid-column: 1; }
+  .stat--dlq .stat__v { color: var(--danger-ink); }
+  .stat--inv { background: #f3fbfa; box-shadow: inset 3px 0 0 var(--ok-ink); }
+  .stat--inv .stat__v { color: var(--ok-ink); }
+  .acct { min-height: 2.8em; font: 12.5px/1.4 var(--mono); color: var(--ink-muted); }
+
+  .tele { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 14px; }
+  .spark { margin: 0; min-width: 0; }
+  .spark figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 13px; font-weight: 500; color: var(--ink-muted); }
+  .spark figcaption b { font: 600 13px/1 var(--mono); color: var(--ink); }
+  .spark__plot { position: relative; margin-top: 6px; padding-left: 22px; }
+  .spark__plot svg { width: 100%; height: 48px; overflow: visible; }
+  .spark__y { position: absolute; left: 0; font: 10.5px/1 var(--mono); color: var(--ink-subtle); }
+  .spark__y--max { top: 0; }
+  .spark__y--zero { bottom: 0; }
+  .spark__grid { stroke: var(--ink-line); stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+  .spark__base { stroke: var(--ink-subtle); vector-effect: non-scaling-stroke; }
+  .spark__line { fill: none; stroke: var(--ok-ink); stroke-width: 1.75; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .spark__area { fill: rgba(0, 117, 108, 0.1); }
+  .spark--depth .spark__line { stroke: var(--blue-ink); }
+  .spark--depth .spark__area { fill: rgba(36, 86, 214, 0.1); }
+  .spark__marks { position: absolute; inset: 0 0 0 22px; pointer-events: none; }
+  .spark__marks :global(.mark) { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--warn-ink); }
+  .spark__marks :global(.mark span) { display: none; }
+  .spark__marks :global(.mark--label span) { display: block; position: absolute; top: -2px; left: 3px; font: 600 10px/1 var(--mono); color: var(--warn-ink); background: var(--i-paper); padding: 1px 2px; white-space: nowrap; }
+  .spark__marks :global(.mark--end span) { left: auto; right: 3px; }
+  .spark__x { display: flex; justify-content: space-between; margin-top: 3px; padding-left: 22px; font: 10.5px/1 var(--mono); color: var(--ink-subtle); }
+  .tele__note { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-subtle); }
+
+  .log { border-top: 1px solid var(--ink-line); padding-top: 12px; }
+  .log__title, .alerts__title { font: 500 var(--fs-label)/1.3 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-muted); }
+  .log__list { list-style: none; display: grid; gap: 6px; margin-top: 8px; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+  .log__list :global(li:not(:first-child)) { color: var(--ink-subtle); }
+  .log__list :global(.log__t) { display: block; font: 11px/1.3 var(--mono); color: var(--ink-subtle); }
+  .log__empty { color: var(--ink-subtle); }
+
+  /* ---------- alerts ---------- */
+  .alerts { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--ink-line); }
+  .alerts__empty { margin-top: 10px; font-size: var(--fs-small); color: var(--ink-subtle); }
+  .alerts__list { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  .alerts__list :global(.alert) {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: baseline; padding: 12px 14px;
+    background: var(--i-card); border: 1px solid var(--ink-line); border-radius: var(--radius-sm);
+  }
+  .alerts__list :global(.alert__sev) { font: 600 10.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 6px; border-radius: 3px; color: var(--blue-ink); border: 1px solid currentColor; white-space: nowrap; }
+  .alerts__list :global(.alert--high .alert__sev) { color: var(--warn-ink); }
+  .alerts__list :global(.alert--critical .alert__sev) { color: #fff; background: var(--danger-ink); border-color: var(--danger-ink); }
+  .alerts__list :global(.alert__name) { font-weight: 600; font-size: 15px; color: var(--ink); }
+  .alerts__list :global(.alert__meta) { grid-column: 1 / -1; font: 12px/1.4 var(--mono); color: var(--ink-subtle); }
+  .alerts__list :global(.alert__why) { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.45; color: var(--ink-muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    .alerts__list :global(.alert:first-child) { animation: alert-in .5s var(--ease-out); }
+  }
+  @keyframes alert-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- plain-language help ---------- */
+  .help { margin-top: 16px; border-top: 1px solid var(--ink-line); }
+  .help summary { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; font-weight: 600; font-size: 15px; color: var(--ink); list-style: none; }
+  .help summary::-webkit-details-marker { display: none; }
+  .help summary::before { content: '+'; display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--ink-subtle); border-radius: 3px; font: 500 14px/1 var(--mono); color: var(--ink-muted); }
+  .help[open] summary::before { content: '−'; }
+  .help__body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px 40px; padding: 4px 0 8px; }
+  .legend { list-style: none; display: grid; gap: 8px; font-size: var(--fs-small); color: var(--ink-muted); }
+  .legend li { display: flex; align-items: center; gap: 10px; }
+  .g { flex: none; display: inline-block; width: 12px; height: 12px; }
+  .g--event { border-radius: 50%; background: #00857a; width: 9px; height: 9px; margin-inline: 1.5px; }
+  .g--alert { background: #2456d6; width: 10px; height: 10px; margin-inline: 1px; }
+  .g--retry { border-radius: 50%; border: 2px solid #c27100; }
+  .g--malformed { width: 10px; height: 10px; margin-inline: 1px; border: 1.75px solid #d92d3a; transform: rotate(45deg); }
+  .g--dlq { width: 10px; height: 10px; margin-inline: 1px; background: #d92d3a; transform: rotate(45deg); }
+  .g--down { width: 18px; border: 1.5px dashed #d92d3a; border-radius: 3px; }
+  .terms { display: grid; gap: 10px; margin: 0; }
+  .terms dt { font-weight: 600; font-size: var(--fs-small); color: var(--ink); }
+  .terms dd { margin: 2px 0 0; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
+
+  /* ---------- JS off: the stages and their explanation stay readable ---------- */
+  :global(html:not(.js)) .view__plot, :global(html:not(.js)) .controls, :global(html:not(.js)) .status,
+  :global(html:not(.js)) .side, :global(html:not(.js)) .alerts, :global(html:not(.js)) .detail { display: none; }
+  :global(html:not(.js)) .instrument__grid { grid-template-columns: 1fr; }
+  :global(html:not(.js)) .stages { grid-template-columns: 1fr; border-top: 0; }
+  :global(html:not(.js)) .stages li + li { border-top: 1px solid var(--ink-line); }
+  :global(html:not(.js)) .stage-btn { flex-direction: row; justify-content: flex-start; gap: 10px; min-height: 0; padding: 12px 16px 2px; color: var(--ink); font-weight: 600; cursor: default; }
+  :global(html:not(.js)) .stage-btn[aria-pressed='true'] { background: none; border-bottom-color: transparent; color: var(--ink); }
+  :global(html:not(.js)) .stage-btn[aria-pressed='true'] .stage-btn__n { color: var(--ink-subtle); }
+  :global(html:not(.js)) .stage-nojs { display: block; padding: 0 16px 12px 46px; font-size: var(--fs-small); color: var(--ink-muted); }
+
+  /* ---------- measured results: a separate, dark panel ---------- */
+  .measured {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(28px, 4vw, 64px); align-items: center;
+    margin-top: 28px; padding: clamp(20px, 3vw, 36px); border-radius: var(--radius);
+    background: var(--surface); border: 1px solid var(--line-strong);
+  }
+  .badge--measured { color: var(--bg); background: var(--cyan); font-weight: 600; }
+  .measured__title { margin-top: 14px; font: 600 var(--fs-h3)/var(--lh-head) var(--display); letter-spacing: -0.02em; color: var(--text); text-wrap: balance; }
+  .measured__note { margin-top: 10px; font-size: var(--fs-small); line-height: 1.55; color: var(--muted); max-width: 52ch; }
+  .measured__link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; font-weight: 600; font-size: 15px; }
+  .measured__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; }
+  .measured__grid div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; padding-left: 16px; border-left: 1px solid var(--line-strong); }
+  .measured__grid dd { margin: 0; font: 600 clamp(34px, 1.5vw + 18px, 48px)/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--text); }
+  .measured__grid dt { font-size: var(--fs-small); line-height: 1.45; color: var(--muted); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1180px) {
+    .instrument__grid { grid-template-columns: 1fr; }
+    .side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 20px; align-items: start; }
+    .ledger { grid-row: span 2; }
+    .log { border-top: 0; padding-top: 0; }
+  }
+  @media (max-width: 900px) {
+    .lab__head { grid-template-columns: 1fr; }
+    .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .alerts__list { grid-template-columns: 1fr; }
+    .alerts__list :global(.alert:nth-child(n + 3)) { display: none; }
+    .measured { grid-template-columns: 1fr; }
+    .help__body { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 680px) {
+    .lede__long { display: none; }
+    .lede__short { display: inline; }
+    .instrument { margin-inline: calc(var(--pad) * -0.5); }
+    .instrument__note { font-size: 13px; }
+    .side { display: flex; }
+    .controls { grid-template-columns: 1fr; gap: 8px; }
+    .ctl { min-height: 56px; padding: 10px 14px; }
+    .view__canvas { height: 480px; }
+    .stages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stages li:nth-child(n + 4) { border-top: 1px solid var(--ink-line); }
+    .stage-btn { min-height: 48px; font-size: 13.5px; }
+    .log__list :global(li:nth-child(n + 3)) { display: none; }
+    .measured__grid { grid-template-columns: 1fr; gap: 0; }
+    .measured__grid div { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-items: center; gap: 14px; padding: 12px 0; border-left: 0; border-top: 1px solid var(--line); }
+    .measured__grid dd { font-size: 30px; grid-row: 1; grid-column: 1; }
+    .measured__grid dt { grid-column: 2; }
+  }
+  @media (max-width: 380px) {
+    .ctl { padding: 10px 11px; }
+    .ctl__btn { font-size: 14px; }
+    .ctl__hint { font-size: 12.5px; }
+    .tele { grid-template-columns: 1fr; }
+    .view__canvas { height: 460px; }
+  }
+</style>

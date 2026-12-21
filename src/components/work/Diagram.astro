@@ -1,0 +1,161 @@
+---
+/**
+ * Original schematic illustrations for work without a public build. They explain the
+ * architecture; they are not screenshots and contain no corporate material.
+ */
+import type { ProjectId } from '../../content/types';
+
+interface Props { id: ProjectId; label: string; note: string }
+const { id, label, note } = Astro.props;
+const bars = [18, 26, 22, 40, 34, 58, 46, 72, 64, 52, 80, 68, 44, 38, 56, 62, 48, 30, 36, 28];
+---
+<figure class="diagram">
+  {id === 'nats' && (
+    <svg viewBox="0 0 640 400" role="img" aria-label={label}>
+      <g class="d-lbl"><text x="40" y="44">producers</text><text x="196" y="44">JetStream · partitions</text><text x="404" y="44">workers</text><text x="540" y="44">alerts</text></g>
+      {[0, 1, 2].map((i) => <rect class="d-box" x="40" y={90 + i * 80} width="96" height="44" rx="8" />)}
+      {[0, 1, 2].map((i) => <text class="d-txt" x="88" y={117 + i * 80} text-anchor="middle">source {i + 1}</text>)}
+      <rect class="d-box d-box--hi" x="196" y="78" width="148" height="244" rx="12" />
+      {[0, 1, 2].map((i) => (
+        <g>
+          <rect class="d-lane" x="212" y={98 + i * 76} width="116" height="44" rx="6" />
+          <text class="d-txt" x="226" y={125 + i * 76}>P{i + 1}</text>
+          {[0, 1, 2, 3].map((k) => <circle class="d-ev" cx={262 + k * 16} cy={120 + i * 76} r="4" />)}
+        </g>
+      ))}
+      {[0, 1, 2].map((i) => (
+        <g>
+          <path class="d-wire" d={`M136 ${112 + i * 80} C166 ${112 + i * 80}, 166 ${120 + i * 76}, 196 ${120 + i * 76}`} />
+          <path class={i === 1 ? 'd-wire d-wire--warn' : 'd-wire'} d={`M344 ${120 + i * 76} C374 ${120 + i * 76}, 374 ${112 + i * 80}, 404 ${112 + i * 80}`} />
+          <rect class={i === 1 ? 'd-box d-box--down' : 'd-box'} x="404" y={90 + i * 80} width="96" height="44" rx="8" />
+          <text class={i === 1 ? 'd-txt d-txt--warn' : 'd-txt'} x="452" y={117 + i * 80} text-anchor="middle">{i === 1 ? 'W2 · down' : `W${i + 1}`}</text>
+        </g>
+      ))}
+      <path class="d-wire d-wire--hi" d="M344 196 C380 196, 380 272, 404 272" />
+      <text class="d-note" x="352" y="244">failover</text>
+      <path class="d-wire" d="M500 112 C524 112, 524 200, 540 200 M500 272 C524 272, 524 200, 540 200" />
+      <rect class="d-box d-box--sig" x="540" y="176" width="72" height="48" rx="8" />
+      <text class="d-txt" x="576" y="205" text-anchor="middle">alerts</text>
+      <path class="d-wire d-wire--dash" d="M452 314 C452 360, 300 360, 270 330" />
+      <text class="d-note" x="330" y="374">retry · ack wait</text>
+      <rect class="d-box d-box--down" x="40" y="330" width="96" height="40" rx="8" />
+      <text class="d-txt d-txt--warn" x="88" y="355" text-anchor="middle">DLQ</text>
+      <path class="d-wire d-wire--dash d-wire--warn" d="M196 300 C160 300, 160 350, 136 350" />
+    </svg>
+  )}
+  {id === 'hybrid' && (
+    <svg viewBox="0 0 640 400" role="img" aria-label={label}>
+      <rect class="d-zone" x="24" y="28" width="268" height="344" rx="14" />
+      <text class="d-lbl" x="44" y="58">cloud · Azure</text>
+      <rect class="d-zone d-zone--site" x="348" y="28" width="268" height="344" rx="14" />
+      <text class="d-lbl" x="368" y="58">on-premises sites</text>
+      <rect class="d-box" x="60" y="96" width="196" height="56" rx="10" />
+      <text class="d-txt" x="158" y="129" text-anchor="middle">browser</text>
+      <rect class="d-box d-box--hi" x="60" y="196" width="196" height="72" rx="10" />
+      <text class="d-txt" x="158" y="226" text-anchor="middle">central web UI</text>
+      <text class="d-note" x="158" y="248" text-anchor="middle">Blazor WebAssembly</text>
+      <path class="d-wire" d="M158 152 V196" />
+      {[0, 1, 2].map((i) => (
+        <g>
+          <rect class="d-box" x="420" y={96 + i * 92} width="164" height="56" rx="10" />
+          <text class="d-txt" x="502" y={122 + i * 92} text-anchor="middle">site {String.fromCharCode(65 + i)} · API</text>
+          <text class="d-note" x="502" y={140 + i * 92} text-anchor="middle">ASP.NET Core · v{i === 2 ? 1 : 2}</text>
+          <path class="d-wire d-wire--hi" d={`M256 232 C330 232, 340 ${124 + i * 92}, 420 ${124 + i * 92}`} />
+        </g>
+      ))}
+      <rect class="d-gate" x="304" y="200" width="32" height="64" rx="6" />
+      <text class="d-note" x="320" y="290" text-anchor="middle">auth · TLS</text>
+      <text class="d-note" x="158" y="330" text-anchor="middle">measured: security · versioning · cost</text>
+    </svg>
+  )}
+  {id === 'kibana' && (
+    <svg viewBox="0 0 640 400" role="img" aria-label={label}>
+      <rect class="d-zone" x="24" y="24" width="592" height="352" rx="14" />
+      <rect class="d-box" x="48" y="48" width="400" height="36" rx="8" />
+      <text class="d-note" x="64" y="71">level:error AND service:auth</text>
+      <rect class="d-box d-box--sig" x="460" y="48" width="132" height="36" rx="8" />
+      <text class="d-txt" x="526" y="71" text-anchor="middle">last 24h</text>
+      {bars.map((h, i) => <rect class={i === 10 ? 'd-bar d-bar--hi' : 'd-bar'} x={48 + i * 20} y={200 - h * 1.2} width="14" height={h * 1.2} rx="2" />)}
+      <path class="d-wire" d="M48 204 H448" />
+      <text class="d-lbl" x="472" y="112">breakdown</text>
+      {[70, 52, 34, 20].map((w, i) => (
+        <g><rect class="d-lane" x="472" y={126 + i * 22} width="120" height="12" rx="3" /><rect class="d-fill" x="472" y={126 + i * 22} width={w * 1.2} height="12" rx="3" /></g>
+      ))}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g>
+          <rect class="d-row" x="48" y={232 + i * 26} width="544" height="20" rx="4" />
+          <rect class="d-fill" x="58" y={238 + i * 26} width="60" height="8" rx="2" />
+          <rect class="d-lane" x="132" y={238 + i * 26} width={180 + ((i * 53) % 220)} height="8" rx="2" />
+        </g>
+      ))}
+    </svg>
+  )}
+  {id === 'siem' && (
+    <svg viewBox="0 0 640 400" role="img" aria-label={label}>
+      <rect class="d-zone" x="24" y="24" width="592" height="352" rx="14" />
+      <text class="d-lbl" x="48" y="58">events</text>
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <g>
+          <rect class={i === 2 ? 'd-row d-row--hi' : 'd-row'} x="48" y={72 + i * 40} width="280" height="32" rx="6" />
+          <circle class={i === 2 || i === 5 ? 'd-sev d-sev--hi' : 'd-sev'} cx="66" cy={88 + i * 40} r="5" />
+          <rect class="d-lane" x="82" y={84 + i * 40} width={120 + ((i * 41) % 110)} height="8" rx="2" />
+        </g>
+      ))}
+      <rect class="d-box d-box--hi" x="352" y="48" width="240" height="176" rx="10" />
+      <text class="d-lbl" x="372" y="78">event detail</text>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g><rect class="d-fill" x="372" y={96 + i * 24} width="54" height="8" rx="2" /><rect class="d-lane" x="436" y={96 + i * 24} width={70 + ((i * 37) % 70)} height="8" rx="2" /></g>
+      ))}
+      <rect class="d-box d-box--sig" x="352" y="244" width="240" height="108" rx="10" />
+      <text class="d-lbl" x="372" y="272">incident</text>
+      <path class="d-wire d-wire--hi" d="M372 314 H572" />
+      {[0, 1, 2, 3].map((i) => <circle class="d-ev" cx={384 + i * 58} cy="314" r="6" />)}
+    </svg>
+  )}
+  <figcaption><span class="diagram__badge" aria-hidden="true">SCHEMATIC</span>{note}</figcaption>
+</figure>
+
+<style>
+  .diagram { margin: 0; }
+  .diagram svg {
+    width: 100%; height: auto; display: block; border-radius: var(--radius); border: 1px solid var(--line);
+    /* Blueprint sheet: a quiet 20 px grid on the navy surface. */
+    background:
+      linear-gradient(rgba(143, 163, 191, 0.055) 1px, transparent 1px) 0 0 / 20px 20px,
+      linear-gradient(90deg, rgba(143, 163, 191, 0.055) 1px, transparent 1px) 0 0 / 20px 20px,
+      radial-gradient(90% 80% at 30% 20%, rgba(61, 123, 255, 0.1), transparent 65%),
+      var(--bg-2);
+  }
+  .diagram figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; font: 500 11.5px/1.4 var(--mono); letter-spacing: 0.04em; color: var(--subtle); }
+  .diagram__badge { padding: 3px 7px; border: 1px solid var(--line-strong); border-radius: 4px; font-size: 10px; letter-spacing: var(--track-label); color: var(--blue-text); }
+  svg :global(text) { font-family: var(--mono); }
+  .d-lbl, .d-lbl :global(text) { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; fill: #8a99af; }
+  .d-txt { font-size: 13px; fill: #eef2f6; }
+  .d-txt--warn { fill: #ff8a8a; }
+  .d-note { font-size: 10.5px; fill: #b4c0d0; }
+  .d-box { fill: #0b1528; stroke: rgba(134, 169, 255, 0.38); }
+  .d-box--hi { stroke: rgba(134, 169, 255, 0.8); fill: rgba(61, 123, 255, 0.1); }
+  .d-box--sig { stroke: rgba(46, 230, 214, 0.8); fill: rgba(46, 230, 214, 0.08); }
+  .d-box--down { stroke: #ff8a8a; stroke-dasharray: 4 3; }
+  .d-zone { fill: rgba(13, 26, 48, 0.55); stroke: rgba(143, 163, 191, 0.2); }
+  .d-zone--site { fill: rgba(61, 123, 255, 0.04); stroke-dasharray: 5 4; }
+  .d-lane { fill: rgba(134, 169, 255, 0.16); }
+  .d-fill { fill: rgba(46, 230, 214, 0.7); }
+  .d-row { fill: rgba(238, 242, 246, 0.04); }
+  .d-row--hi { fill: rgba(46, 230, 214, 0.08); stroke: rgba(46, 230, 214, 0.55); }
+  .d-sev { fill: #86a9ff; }
+  .d-sev--hi { fill: #ff8a8a; }
+  .d-ev { fill: #86a9ff; }
+  .d-bar { fill: rgba(134, 169, 255, 0.45); }
+  .d-bar--hi { fill: #2ee6d6; }
+  .d-gate { fill: rgba(46, 230, 214, 0.1); stroke: rgba(46, 230, 214, 0.7); }
+  .d-wire { fill: none; stroke: rgba(134, 169, 255, 0.42); stroke-width: 1.25; }
+  .d-wire--hi { stroke: rgba(46, 230, 214, 0.85); }
+  .d-wire--warn { stroke: #ff8a8a; }
+  .d-wire--dash { stroke-dasharray: 4 4; }
+  /* Data moving along the highlighted paths; static when motion is reduced. */
+  @media (prefers-reduced-motion: no-preference) {
+    .d-wire--hi { stroke-dasharray: 5 7; animation: d-flow 1.6s linear infinite; }
+  }
+  @keyframes d-flow { to { stroke-dashoffset: -24; } }
+</style>

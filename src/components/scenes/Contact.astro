@@ -1,0 +1,110 @@
+---
+/**
+ * Contact: the end of the path. A large statement, then four direct channels as wide rows
+ * (email first, résumé as the one filled action), then the footer.
+ */
+import type { Locale } from '../../content/types';
+import { person } from '../../content/shared';
+import { getDict } from '../../i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = getDict(locale);
+const c = t.contact;
+const items = [
+  { k: c.email, v: person.email, href: `mailto:${person.email}`, ext: false },
+  { k: c.linkedin, v: 'linkedin.com/in/ozgezzcn', href: person.links.linkedin, ext: true },
+  { k: c.github, v: 'github.com/ozgezzcn', href: person.links.github, ext: true },
+];
+const arrow = '<svg viewBox="0 0 20 20" aria-hidden="true" class="ch__arrow"><path d="M6 14 14 6M7.5 6H14v6.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+const down = '<svg viewBox="0 0 20 20" aria-hidden="true" class="ch__arrow"><path d="M10 4v11M5 10.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+---
+<section class="contact chapter" id="contact" data-chapter="contact" aria-labelledby="contact-title">
+  <div class="contact__grid" aria-hidden="true"></div>
+  <div class="wrap contact__in">
+    <div class="contact__intro">
+      <p class="eyebrow"><span class="eyebrow__n">07</span>{t.nav.chapters[6]!.label}</p>
+      <h2 class="contact__title" id="contact-title" data-reveal-lines>{c.title}</h2>
+      <p class="lede">{c.lede}</p>
+    </div>
+    <ul class="channels">
+      {items.map((it) => (
+        <li>
+          <a class="ch" href={it.href} {...(it.ext ? { target: '_blank', rel: 'noopener me' } : {})}>
+            <span class="ch__k mono">{it.k}</span>
+            <span class="ch__v">{it.v}</span>
+            <Fragment set:html={arrow} />
+            {it.ext && <span class="visually-hidden"> {t.a11y.newTab}</span>}
+          </a>
+        </li>
+      ))}
+      <li>
+        <a class="ch ch--cv" href={person.resume[locale]} download>
+          <span class="ch__k mono">{c.resume}</span>
+          <span class="ch__v">{t.resume.download}<span class="ch__meta mono">{c.resumeMeta}</span></span>
+          <Fragment set:html={down} />
+        </a>
+      </li>
+    </ul>
+  </div>
+  <footer class="foot wrap">
+    <p>© 2026 {person.name} · {c.footer}</p>
+    <p>{c.builtWith}</p>
+    <p><a class="link" href="#content">{c.top}</a></p>
+  </footer>
+</section>
+
+<style>
+  .contact { position: relative; padding-bottom: 0; overflow: clip; }
+  /* Blueprint field fading in from the bottom: the page ends on the drawing board. */
+  .contact__grid {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(rgba(143, 163, 191, 0.07) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, rgba(143, 163, 191, 0.07) 1px, transparent 1px) 0 0 / 48px 48px;
+    -webkit-mask-image: radial-gradient(90% 70% at 70% 100%, #000 10%, transparent 70%);
+    mask-image: radial-gradient(90% 70% at 70% 100%, #000 10%, transparent 70%);
+  }
+  .contact__in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px clamp(32px, 6vw, 112px); align-items: end; }
+  .contact__title {
+    margin: 22px 0 26px; font: 600 clamp(40px, 3.6vw + 18px, 96px)/1.02 var(--display);
+    letter-spacing: var(--track-name); color: var(--text); text-wrap: balance;
+  }
+  .contact__intro .lede { max-width: 46ch; }
+  /* Long Turkish words ("geliştiriyorsunuz?") must fit a 320 px screen. */
+  @media (max-width: 420px) { .contact__title { font-size: clamp(30px, 9.4vw, 40px); overflow-wrap: break-word; hyphens: auto; } }
+
+  .channels { list-style: none; border-top: 1px solid var(--line-strong); }
+  .ch {
+    position: relative; display: grid; grid-template-columns: 92px minmax(0, 1fr) 20px; align-items: center; gap: 16px;
+    min-height: 76px; padding: 14px 4px; border-bottom: 1px solid var(--line-strong); text-decoration: none;
+    transition: padding-left .35s var(--ease-out), background-color .35s;
+  }
+  .ch::before { content: ''; position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--cyan); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s var(--ease-out); }
+  .ch:hover::before, .ch:focus-visible::before { transform: scaleX(1); }
+  .ch:hover { padding-left: 12px; }
+  .ch__k { font-size: 11.5px; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--subtle); }
+  .ch__v { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font: 500 clamp(18px, 0.8vw + 14px, 26px)/1.25 var(--display); letter-spacing: -0.015em; color: var(--text); overflow-wrap: anywhere; }
+  .ch__meta { font-size: 12px; font-weight: 500; letter-spacing: 0.04em; color: var(--muted); }
+  .ch :global(.ch__arrow) { width: 20px; height: 20px; color: var(--muted); transition: transform .35s var(--ease-out), color .35s; }
+  .ch:hover :global(.ch__arrow) { color: var(--cyan); transform: translate(2px, -2px); }
+  .ch--cv { margin-top: 18px; padding-inline: 20px; border: 0; border-radius: var(--radius-sm); background: var(--cyan); }
+  .ch--cv::before { display: none; }
+  .ch--cv:hover { padding-left: 26px; background: #6ff0e4; }
+  .ch--cv .ch__k, .ch--cv .ch__v, .ch--cv .ch__meta, .ch--cv :global(.ch__arrow) { color: var(--bg); }
+  .ch--cv:hover :global(.ch__arrow) { color: var(--bg); transform: translateY(2px); }
+
+  .foot {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: clamp(72px, 10vw, 140px);
+    padding-block: 24px 32px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--subtle);
+  }
+
+  @media (max-width: 1023px) {
+    .contact__in { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  }
+  @media (max-width: 480px) {
+    .ch { grid-template-columns: minmax(0, 1fr) 20px; gap: 4px 12px; padding-block: 14px; }
+    .ch__k { grid-column: 1 / -1; }
+    .ch__v { grid-column: 1; }
+  }
+</style>

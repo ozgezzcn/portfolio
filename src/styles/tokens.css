@@ -1,0 +1,78 @@
+/*
+ * A+ Cyber Precision Signature — design tokens. The single source for colour, type, space and motion.
+ * Contrast ratios are against --bg (#060B16) unless noted.
+ */
+:root {
+  /* ---- Colour: dark stage ---- */
+  --bg: #060b16;          /* deep navy */
+  --bg-2: #081226;
+  --surface: #0d1a30;     /* navy surface */
+  --surface-2: #12233f;
+  --text: #eef2f6;        /* off-white, 17.5:1 */
+  --muted: #b4c0d0;       /* 10.6:1 */
+  --subtle: #8a99af;      /* 6.8:1, labels */
+  --faint: #4a5a74;       /* decorative only, never text */
+  --line: rgba(143, 163, 191, 0.16);
+  --line-strong: rgba(143, 163, 191, 0.32);
+  --glass: rgba(8, 18, 38, 0.78);
+
+  /* Accents: cyan = signal / primary action, blue = structure / secondary */
+  --cyan: #2ee6d6;        /* 12.6:1; also a fill under --bg text */
+  --cyan-soft: rgba(46, 230, 214, 0.14);
+  --blue: #3d7bff;        /* fills, lines; not for small text on --bg */
+  --blue-text: #86a9ff;   /* 8.6:1, blue as text */
+  --blue-soft: rgba(61, 123, 255, 0.16);
+
+  /* States on dark */
+  --ok: #2ee6d6;
+  --warn: #ffc266;        /* 12.3:1 */
+  --danger: #ff8a8a;      /* 8.7:1 */
+
+  /* ---- Colour: light surfaces (Lab, case-study panels) ---- */
+  --paper: #e9eef4;
+  --paper-2: #ffffff;
+  --ink: #0a1324;         /* 15.9:1 on --paper */
+  --ink-muted: #33435a;   /* 8.6:1 on --paper */
+  --ink-subtle: #55657c;  /* 5.1:1 on --paper */
+  --ink-line: rgba(10, 19, 36, 0.14);
+  --ok-ink: #00756c;      /* 4.8:1 on --paper */
+  --blue-ink: #2456d6;    /* 5.3:1 on --paper */
+  --warn-ink: #8a5000;    /* 5.6:1 on --paper */
+  --danger-ink: #b42318;  /* 5.6:1 on --paper */
+
+  /* ---- Type ---- */
+  --display: 'Sora', 'Inter Tight', 'Segoe UI', system-ui, sans-serif;  /* name, headings, big figures */
+  --sans: 'Inter Tight', 'Segoe UI', system-ui, sans-serif;            /* text and UI */
+  --mono: 'Geist Mono', ui-monospace, 'Cascadia Mono', monospace;      /* technical labels, metrics, code, telemetry only */
+
+  --fs-name: clamp(46px, 5.6vw + 18px, 124px);
+  --fs-h2: clamp(32px, 2.4vw + 20px, 60px);
+  --fs-h3: clamp(21px, 0.7vw + 16px, 28px);
+  --fs-lede: clamp(17px, 0.35vw + 15.5px, 20px);
+  --fs-body: clamp(15.5px, 0.2vw + 14.8px, 17px);
+  --fs-small: 14px;
+  --fs-label: 12px;
+
+  --lh-tight: 1.02;
+  --lh-head: 1.1;
+  --lh-body: 1.6;
+  --track-name: -0.045em;
+  --track-head: -0.03em;
+  --track-label: 0.1em;
+
+  /* ---- Space & layout ---- */
+  --pad: clamp(20px, 4.5vw, 72px);
+  --max: 1360px;
+  --head: 64px;
+  --section: clamp(88px, 11vh, 160px);
+  --radius: 14px;
+  --radius-sm: 8px;
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur: 0.8s;
+}
+@media (max-width: 760px) {
+  :root { --head: 56px; }
+}

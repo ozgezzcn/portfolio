@@ -1,0 +1,63 @@
+---
+/**
+ * A CSS phone frame around one real screenshot. Pure CSS (no image assets): a machined bezel
+ * with a single directional highlight, side keys and a glass edge. The screenshot is never tinted.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** Short screen name shown above the device (technical label). */
+  label?: string | undefined;
+  index?: number;
+  widths?: number[];
+  sizes: string;
+  eager?: boolean;
+  class?: string;
+}
+const { src, alt, label, index, widths = [240, 360, 480, 720], sizes, eager = false, class: cls = '' } = Astro.props;
+---
+<figure class:list={['device', cls]}>
+  {label && (
+    <figcaption class="device__label" aria-hidden="true">
+      {index !== undefined && <b>{String(index + 1).padStart(2, '0')}</b>}{label}
+    </figcaption>
+  )}
+  <div class="device__body">
+    <div class="device__screen">
+      <Image src={src} alt={alt} widths={widths} sizes={sizes} loading={eager ? 'eager' : 'lazy'} decoding={eager ? 'auto' : 'async'} fetchpriority={eager ? 'high' : 'auto'} />
+    </div>
+  </div>
+</figure>
+
+<style>
+  .device { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .device__label {
+    display: flex; gap: 8px; align-items: baseline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font: 500 11px/1.3 var(--mono); letter-spacing: 0.06em; color: var(--muted);
+  }
+  .device__label b { font-weight: 500; color: var(--p-text, var(--cyan)); }
+  .device__body {
+    position: relative; padding: 3.2%; border-radius: 15% / 7%;
+    /* One key light from the upper left: a bright rim on that side, a dark rim opposite. */
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 22%),
+      linear-gradient(180deg, #2a3242 0%, #121823 40%, #0b1019 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 0 0 1px rgba(0, 0, 0, 0.7),
+      0 40px 70px -30px rgba(0, 0, 0, 0.9),
+      0 18px 30px -18px rgba(0, 0, 0, 0.7);
+  }
+  /* Side keys */
+  .device__body::before, .device__body::after { content: ''; position: absolute; width: 1.6%; border-radius: 2px; background: #1b2230; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+  .device__body::before { left: -1.2%; top: 19%; height: 9%; }
+  .device__body::after { right: -1.2%; top: 25%; height: 13%; }
+  .device__screen { position: relative; overflow: hidden; border-radius: 12.4% / 5.7%; aspect-ratio: 780 / 1688; background: #0b1019; }
+  .device__screen :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  /* Glass: a faint sheen at the top edge only, so the screenshot itself stays untouched. */
+  .device__screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
+</style>

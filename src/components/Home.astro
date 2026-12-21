@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Stage from './Stage.astro';
+import Hero from './scenes/Hero.astro';
+import Architecture from './scenes/Architecture.astro';
+import Experience from './scenes/Experience.astro';
+import Lab from './scenes/Lab.astro';
+import Work from './scenes/Work.astro';
+import Approach from './scenes/Approach.astro';
+import Contact from './scenes/Contact.astro';
+import type { Locale } from '../content/types';
+import { getDict, localePath } from '../i18n';
+import { person } from '../content/shared';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = getDict(locale);
+const site = Astro.site ?? new URL('http://127.0.0.1:4500');
+const home = new URL(localePath(locale, '/'), site).href;
+const personId = new URL('/#person', site).href;
+// Structured data: only facts already shown on the page.
+const jsonLd = [
+  {
+    '@type': 'Person', '@id': personId, name: person.name, url: new URL('/', site).href,
+    jobTitle: locale === 'tr' ? 'Yazılım Mühendisi' : 'Software Engineer',
+    email: `mailto:${person.email}`,
+    address: { '@type': 'PostalAddress', addressLocality: 'Ankara', addressCountry: 'TR' },
+    sameAs: [person.links.github, person.links.linkedin],
+    knowsAbout: ['C#', '.NET', 'ASP.NET Core', 'Distributed systems', 'Event-driven architecture', 'SIEM', 'Log management', 'API and SDK development'],
+  },
+  { '@type': 'WebSite', '@id': new URL('/#website', site).href, url: new URL('/', site).href, name: person.name, inLanguage: ['en', 'tr'] },
+  { '@type': 'ProfilePage', url: home, name: t.meta.title, inLanguage: locale, mainEntity: { '@id': personId } },
+];
+---
+<Base locale={locale} title={t.meta.title} description={t.meta.description} ogType="profile" jsonLd={jsonLd}>
+  <Header locale={locale} home />
+  <Stage locale={locale} />
+  <main id="content" tabindex="-1">
+    <Hero locale={locale} />
+    <Architecture locale={locale} />
+    <Experience locale={locale} />
+    <Lab locale={locale} />
+    <Work locale={locale} />
+    <Approach locale={locale} />
+    <Contact locale={locale} />
+  </main>
+</Base>
+<script>
+  import '../scripts/story';
+</script>

@@ -1,0 +1,159 @@
+---
+import type { Locale } from '../content/types';
+import { person } from '../content/shared';
+import { getDict, localePath, otherLocale, stripLocale } from '../i18n';
+
+interface Props { locale: Locale; home?: boolean }
+const { locale, home = false } = Astro.props;
+const t = getDict(locale);
+const base = home ? '' : localePath(locale, '/');
+const alt = otherLocale(locale);
+const altHref = localePath(alt, stripLocale(Astro.url.pathname));
+const first = t.nav.chapters[0]!;
+---
+<header class="head" data-head>
+  <a class="mark" href={localePath(locale, '/')}>
+    <svg class="mark__glyph" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 17.5 6 10 9.5 2.5 6Z" fill="currentColor"/><path d="M2.5 10 10 13.5 17.5 10" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".75"/><path d="M2.5 14 10 17.5 17.5 14" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".45"/></svg>
+    <span>{person.name}</span>
+  </a>
+
+  <nav class="nav" aria-label={t.a11y.primaryNav}>
+    <ol>
+      {t.nav.chapters.map((c) => (
+        <li><a href={`${base}#${c.id}`} data-nav={c.id}><span class="nav__n" aria-hidden="true">{c.n}</span>{c.label}</a></li>
+      ))}
+    </ol>
+  </nav>
+
+  {home && (
+    <p class="now" aria-hidden="true">
+      <span class="now__n" data-now-n>{first.n}</span>
+      <span class="now__label" data-now-label>{first.label}</span>
+    </p>
+  )}
+
+  <div class="tools">
+    <a class="lang" href={altHref} hreflang={alt} lang={alt}>
+      <span class="visually-hidden">{t.a11y.language}: </span>{t.nav.switchTo}
+    </a>
+    <a class="cv" href={person.resume[locale]} download>{t.nav.resume}</a>
+  </div>
+
+  <details class="menu" data-menu>
+    <summary class="menu__btn">
+      <span class="menu__bars" aria-hidden="true"><i></i><i></i></span>
+      <span>{t.nav.menu}</span>
+    </summary>
+    <div class="menu__sheet">
+      <nav aria-label={t.a11y.chapterNav}>
+        <ol class="menu__list">
+          {t.nav.chapters.map((c) => (
+            <li>
+              <a href={`${base}#${c.id}`} data-nav={c.id}>
+                <span class="menu__n" aria-hidden="true">{c.n}</span>
+                <span class="menu__label">{c.label}</span>
+                <span class="menu__hint">{c.hint}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div class="menu__tools">
+        <a class="btn" href={altHref} hreflang={alt} lang={alt}><span class="visually-hidden">{t.a11y.language}: </span>{t.nav.switchTo}</a>
+        <a class="btn btn--primary" href={person.resume[locale]} download>{t.hero.ctaResume}</a>
+      </div>
+    </div>
+  </details>
+  <div class="progress" aria-hidden="true"><span data-progress></span></div>
+</header>
+
+<style>
+  .head {
+    position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--head);
+    display: flex; align-items: center; gap: 20px; padding: 0 var(--pad);
+    /* Opaque: large headings scrolling underneath must never ghost through the navigation. */
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .mark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font: 600 15.5px/1 var(--display); letter-spacing: -0.015em; white-space: nowrap; color: var(--text); }
+  .mark__glyph { width: 20px; height: 20px; flex: none; color: var(--cyan); }
+
+  .nav { margin-left: auto; }
+  .nav ol { display: flex; gap: 2px; list-style: none; }
+  .nav a {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 11px; border-radius: 6px;
+    text-decoration: none; color: var(--muted); font: 500 14px/1 var(--sans); transition: color .25s, background-color .25s;
+  }
+  .nav a:hover { color: var(--text); }
+  .nav a[aria-current] { color: var(--text); background: var(--surface); box-shadow: inset 0 -1.5px 0 var(--cyan); }
+  .nav__n { font: 500 11px/1 var(--mono); color: var(--subtle); }
+  .nav a[aria-current] .nav__n { color: var(--cyan); }
+
+  .tools { display: flex; align-items: center; gap: 8px; }
+  .lang, .cv {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 6px;
+    font: 500 13.5px/1 var(--sans); text-decoration: none; color: var(--muted); border: 1px solid transparent; transition: color .25s, border-color .25s, background-color .25s;
+  }
+  .lang:hover { color: var(--text); }
+  .cv { color: var(--bg); background: var(--cyan); border-color: var(--cyan); font-weight: 600; }
+  .cv:hover { background: #6ff0e4; border-color: #6ff0e4; }
+
+  .now { display: none; }
+  .menu { display: none; }
+
+  .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none; }
+  .progress span { display: block; height: 100%; background: var(--cyan); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+
+  /* Below 1180px the chapter list moves into a menu sheet with names and one-line hints. */
+  @media (max-width: 1179px) {
+    .nav, .tools { display: none; }
+    .now {
+      display: flex; align-items: baseline; gap: 8px; margin: 0 auto 0 0; min-width: 0;
+      padding-left: 16px; border-left: 1px solid var(--line-strong); font: 500 14px/1 var(--sans); color: var(--text); white-space: nowrap;
+    }
+    .now__n { font: 500 11px/1 var(--mono); color: var(--cyan); }
+    .menu { display: block; margin-left: auto; }
+    .now + .tools + .menu { margin-left: 0; }
+    .menu__btn {
+      display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border-radius: 6px;
+      border: 1px solid var(--line-strong); background: var(--surface); font: 500 14px/1 var(--sans); cursor: pointer; list-style: none; color: var(--text);
+    }
+    .menu__btn::-webkit-details-marker { display: none; }
+    .menu[open] .menu__btn { border-color: var(--cyan); }
+    .menu__bars { position: relative; width: 14px; height: 10px; }
+    .menu__bars i { position: absolute; left: 0; right: 0; height: 1.5px; background: currentColor; transition: transform .3s var(--ease-out), top .3s var(--ease-out); }
+    .menu__bars i:first-child { top: 1.5px; }
+    .menu__bars i:last-child { top: 7px; }
+    .menu[open] .menu__bars i { top: 4.25px; }
+    .menu[open] .menu__bars i:first-child { transform: rotate(45deg); }
+    .menu[open] .menu__bars i:last-child { transform: rotate(-45deg); }
+    .menu__sheet {
+      position: fixed; left: 0; right: 0; top: var(--head); height: calc(100dvh - var(--head)); overflow-y: auto; overscroll-behavior: contain;
+      padding: 8px var(--pad) 28px; background: var(--bg); border-top: 1px solid var(--line);
+    }
+    .menu__list { list-style: none; counter-reset: none; }
+    .menu__list a {
+      position: relative; display: grid; grid-template-columns: 36px 1fr; column-gap: 8px; row-gap: 4px; padding: 14px 0;
+      text-decoration: none; border-bottom: 1px solid var(--line);
+    }
+    .menu__n { grid-row: span 2; font: 500 12px/1.9 var(--mono); color: var(--subtle); }
+    .menu__label { font: 600 24px/1.15 var(--display); letter-spacing: -0.02em; color: var(--text); }
+    .menu__hint { font-size: 14px; line-height: 1.4; color: var(--muted); }
+    .menu__list a:hover .menu__label { color: var(--cyan); }
+    .menu__list a[aria-current] .menu__n, .menu__list a[aria-current] .menu__label { color: var(--cyan); }
+    .menu__list a[aria-current]::before { content: ''; position: absolute; left: -12px; top: 18px; bottom: 18px; width: 2px; background: var(--cyan); }
+    .menu__tools { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  }
+  @media (max-width: 1179px) and (min-width: 700px) {
+    .menu__sheet { height: auto; max-height: calc(100dvh - var(--head)); border-bottom: 1px solid var(--line-strong); box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.7); }
+    .menu__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+  }
+  @media (max-width: 420px) {
+    .mark > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .now { border-left: 0; padding-left: 0; }
+  }
+  @media (max-height: 640px) and (max-width: 1179px) {
+    .menu__list a { padding: 10px 0; }
+    .menu__label { font-size: 21px; }
+  }
+</style>

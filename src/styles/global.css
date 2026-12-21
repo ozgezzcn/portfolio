@@ -1,0 +1,111 @@
+@import './tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  background: var(--bg);
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--head) + 12px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+img, svg, canvas { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--cyan); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; border-radius: 3px; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.skip {
+  position: fixed; left: 16px; top: 16px; z-index: 100;
+  padding: 10px 16px; border-radius: 6px;
+  background: var(--cyan); color: var(--bg); font: 600 14px/1 var(--sans); text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+
+/* ---------- Shared type ---------- */
+/* Section kicker: "02 · Architecture". Mono because it is a technical index, not prose. */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font: 500 var(--fs-label)/1.3 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted);
+}
+.eyebrow__n { color: var(--cyan); }
+.eyebrow::before { content: ''; width: 22px; height: 1px; background: var(--cyan); opacity: 0.7; }
+.display {
+  font-family: var(--display); font-weight: 600; font-size: var(--fs-h2); line-height: var(--lh-head);
+  letter-spacing: var(--track-head); color: var(--text); text-wrap: balance;
+}
+/* Emphasis inside a heading: colour only, never italic. */
+.display em { font-style: normal; color: var(--cyan); }
+.lede { color: var(--muted); font-size: var(--fs-lede); line-height: 1.55; max-width: 60ch; text-wrap: pretty; }
+.mono { font-family: var(--mono); }
+.label { font: 500 var(--fs-label)/1.4 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--subtle); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px;
+  border-radius: 8px; border: 1px solid var(--line-strong);
+  font: 600 15px/1 var(--sans); letter-spacing: 0.005em; text-decoration: none; cursor: pointer;
+  background: rgba(13, 26, 48, 0.6); color: var(--text);
+  transition: background-color .25s var(--ease-out), border-color .25s, color .25s, transform .25s var(--ease-out);
+}
+.btn:hover { border-color: var(--cyan); }
+.btn:active { transform: translateY(1px); }
+.btn--primary { background: var(--cyan); color: var(--bg); border-color: var(--cyan); }
+.btn--primary:hover { background: #6ff0e4; border-color: #6ff0e4; }
+.btn__icon { width: 16px; height: 16px; flex: none; }
+.btn--ghost { border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: rgba(46, 230, 214, 0.55); }
+.btn--ghost:hover { border-color: transparent; text-decoration-color: var(--cyan); }
+.link {
+  color: var(--text); text-decoration: underline; text-decoration-color: rgba(46, 230, 214, 0.5);
+  text-underline-offset: 4px; text-decoration-thickness: 1px; transition: text-decoration-color .25s;
+}
+.link:hover { text-decoration-color: var(--cyan); }
+
+/* ---------- Layout ---------- */
+.wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--pad); }
+main { position: relative; z-index: 1; }
+.chapter { position: relative; padding-block: var(--section); }
+/* Off-screen chapters skip layout and paint until they approach the viewport (initial layout was ~300 ms on a throttled phone). */
+/*
+ * Off-screen chapters skip rendering until they approach the viewport. The placeholder size is a
+ * per-chapter estimate at or slightly above the measured content height (EN and TR, 320–1920 px; FAZ 4), so a skipped
+ * chapter's content never extends past its placeholder into the next one; tools that force layout
+ * (axe, Lighthouse) then see the real geometry. 'auto' keeps the real size once rendered.
+ */
+.chapter + .chapter { content-visibility: auto; contain-intrinsic-size: auto var(--ci, 1600px); }
+#architecture { --ci: 2050px; } #experience { --ci: 2950px; } #lab { --ci: 3050px; }
+#work { --ci: 6250px; } #approach { --ci: 2100px; } #contact { --ci: 900px; }
+@media (min-width: 1024px) {
+  #architecture { --ci: 1600px; } #experience { --ci: 2540px; } #lab { --ci: 1850px; }
+  #work { --ci: 4200px; } #approach { --ci: 1500px; } #contact { --ci: 800px; }
+}
+
+/* ---------- Reveal (progressive: content is visible unless JS opts in) ---------- */
+.reveal-ready [data-reveal] { opacity: 0; transform: translateY(20px); transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
+.reveal-ready [data-reveal].is-in { opacity: 1; transform: none; }
+.reveal-ready [data-reveal-lines] { clip-path: inset(0 0 100% 0); transform: translateY(0.25em); transition: clip-path 1s var(--ease-out), transform 1s var(--ease-out); }
+.reveal-ready [data-reveal-lines].is-in { clip-path: inset(-0.3em -0.2em -0.3em -0.2em); transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready [data-reveal], .reveal-ready [data-reveal-lines] { opacity: 1; transform: none; clip-path: none; transition: none; }
+}

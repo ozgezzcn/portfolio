@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+---
+<Base locale="en" title="Not found · Özgenur Özcan" description="This page does not exist." noindex>
+  <Header locale="en" />
+  <main id="content" class="nf">
+    <div class="nf__grid" aria-hidden="true"></div>
+    <div class="wrap nf__in">
+      <p class="nf__code mono" aria-hidden="true">404</p>
+      <p class="eyebrow"><span class="eyebrow__n">404</span>Not found</p>
+      <h1 class="display">This page does not exist.</h1>
+      <p class="lede" lang="tr">Aradığınız sayfa bulunamadı.</p>
+      <p class="nf__links">
+        <a class="btn btn--primary" href="/">Home</a>
+        <a class="btn" href="/tr/" lang="tr">Ana sayfa</a>
+      </p>
+    </div>
+  </main>
+</Base>
+<style>
+  .nf { position: relative; min-height: 100svh; display: flex; align-items: center; padding-top: var(--head); overflow: clip; }
+  .nf__grid {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(rgba(143, 163, 191, 0.07) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, rgba(143, 163, 191, 0.07) 1px, transparent 1px) 0 0 / 48px 48px;
+    -webkit-mask-image: radial-gradient(60% 60% at 70% 50%, #000, transparent 75%);
+    mask-image: radial-gradient(60% 60% at 70% 50%, #000, transparent 75%);
+  }
+  .nf__in { position: relative; display: grid; gap: 22px; justify-items: start; }
+  .nf__code {
+    position: absolute; right: var(--pad); top: 50%; transform: translateY(-50%); z-index: -1;
+    font: 600 clamp(120px, 22vw, 360px)/1 var(--display); letter-spacing: -0.06em; color: transparent;
+    -webkit-text-stroke: 1px rgba(134, 169, 255, 0.28);
+  }
+  .nf__links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  @media (max-width: 760px) { .nf__code { top: calc(-1 * clamp(110px, 32vw, 220px)); transform: none; } }
+</style>

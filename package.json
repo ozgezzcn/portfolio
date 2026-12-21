@@ -1,0 +1,47 @@
+{
+  "name": "ozgenur-ozcan-portfolio",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=24.11.1 <25"
+  },
+  "scripts": {
+    "dev": "astro dev --port 4501",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && astro build && node scripts/build-headers.mjs && node -e \"require('node:fs').copyFileSync('THIRD-PARTY-NOTICES.md','dist/THIRD-PARTY-NOTICES.txt')\"",
+    "preview": "astro preview --port 4500",
+    "check": "astro check",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "resume": "node scripts/build-resume.mjs",
+    "verify": "npm run lint && npm run check && npm run test && npm run build",
+    "og": "node scripts/build-og.mjs",
+    "release:check": "node scripts/release-check.mjs",
+    "preview:lan": "astro preview --host 0.0.0.0 --port 4520",
+    "e2e:smoke": "playwright test --grep-invert \"scroll recording\""
+  },
+  "dependencies": {
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource-variable/sora": "^5.3.1",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "astro-eslint-parser": "^3.2.0",
+    "chrome-launcher": "1.2.3",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "globals": "^17.15.0",
+    "lighthouse": "^13.9.1",
+    "sharp": "0.35.6",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "npm@11.6.2"
+}

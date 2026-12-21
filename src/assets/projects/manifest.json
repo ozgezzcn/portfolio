@@ -1,0 +1,74 @@
+[
+  {
+    "project": "kesfiyat",
+    "file": "kesfiyat/01-dashboard.png",
+    "source": "live-demo",
+    "caption": "Dashboard with pending collections, today's job plan and quick actions (fictional sample business, Turkish UI).",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "project": "kesfiyat",
+    "file": "kesfiyat/02-measurement-editor.png",
+    "source": "live-demo",
+    "caption": "Photo measurement editor: a 420 cm countertop measurement drawn on a kitchen photo, with the value being edited.",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "project": "kesfiyat",
+    "file": "kesfiyat/03-quote-preview.png",
+    "source": "live-demo",
+    "caption": "Customer quote preview generated from the measurement, with VAT, total and requested deposit.",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "project": "walio",
+    "file": "walio/01-dashboard-light.png",
+    "source": "live-demo",
+    "caption": "Monthly summary in the Aurora (light) theme: remaining budget, daily allowance and category progress.",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "project": "walio",
+    "file": "walio/02-add-expense.png",
+    "source": "live-demo",
+    "caption": "Add-expense sheet with keypad, category picker and a before/after preview of the budget.",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "project": "walio",
+    "file": "walio/03-dashboard-dark.png",
+    "source": "live-demo",
+    "caption": "The same monthly summary in the Midnight (dark) theme.",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "project": "kelmino",
+    "file": "kelmino/01-home.png",
+    "source": "live-demo",
+    "caption": "Home screen after solving the daily puzzle: streak, weekly progress, practice mode and saved words.",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "project": "kelmino",
+    "file": "kelmino/02-puzzle-in-progress.png",
+    "source": "live-demo",
+    "caption": "A daily five-letter puzzle in progress with colour-coded letter feedback and the on-screen keyboard.",
+    "width": 780,
+    "height": 1688
+  },
+  {
+    "project": "kelmino",
+    "file": "kelmino/03-learning-card.png",
+    "source": "live-demo",
+    "caption": "Result screen with the learning card for the solved word: part of speech, definition and save action.",
+    "width": 780,
+    "height": 1688
+  }
+]

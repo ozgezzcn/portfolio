@@ -1,0 +1,25 @@
+---
+import type { ProjectMeta } from '../../content/shared';
+import type { Locale } from '../../content/types';
+import { getDict, localePath } from '../../i18n';
+
+interface Props { project: ProjectMeta; locale: Locale; caseLink?: boolean }
+const { project, locale, caseLink = true } = Astro.props;
+const t = getDict(locale);
+const arrow = '<svg viewBox="0 0 16 16" aria-hidden="true" class="btn__icon"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+---
+<div class="plinks">
+  {project.demo && <a class="btn btn--primary" href={project.demo} target="_blank" rel="noopener">{t.work.demo}<Fragment set:html={arrow} /><span class="visually-hidden"> {t.a11y.newTab}</span></a>}
+  {project.repo && <a class="btn" href={project.repo} target="_blank" rel="noopener">{t.work.source}<Fragment set:html={arrow} /><span class="visually-hidden"> {t.a11y.newTab}</span></a>}
+  {caseLink && <a class="btn btn--ghost" href={localePath(locale, `/work/${project.slug}/`)}>{t.work.caseStudy}<span class="visually-hidden">: {project.name}</span></a>}
+  {!project.demo && !project.repo && <p class="plinks__none">{t.work.noPublic}</p>}
+</div>
+<style>
+  .plinks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .plinks__none { width: 100%; order: -1; font: 500 12px/1.4 var(--mono); letter-spacing: 0.04em; color: var(--subtle); }
+  /* Inside a product scope the primary action takes the product colour, not the site cyan. */
+  .plinks .btn--primary { background: var(--p-strong, var(--cyan)); border-color: var(--p-strong, var(--cyan)); color: var(--p-ink, var(--bg)); }
+  .plinks .btn--primary:hover { background: var(--p-text, #6ff0e4); border-color: var(--p-text, #6ff0e4); }
+  .plinks .btn:not(.btn--primary):not(.btn--ghost):hover { border-color: var(--p-text, var(--cyan)); }
+  .plinks .btn--ghost { text-decoration-color: color-mix(in srgb, var(--p-text, var(--cyan)) 60%, transparent); }
+</style>

@@ -1,0 +1,86 @@
+---
+/**
+ * Product stage: three real screenshots from the live demo in CSS device frames, lit from behind
+ * in the product's own colour. The middle screen is the product's signature screen.
+ * Motion: the side devices settle into place with the scroll (CSS scroll timeline, progressive).
+ */
+import type { Shot } from '../../content/media';
+import Device from './Device.astro';
+
+interface Props { shots: Shot[]; alts: string[]; labels?: string[] | undefined; eager?: boolean; caption: string }
+const { shots, alts, labels = [], eager = false, caption } = Astro.props;
+const list = shots.slice(0, 3);
+// Left, centre, right: the second screenshot of each product is its signature screen.
+const slots = list.length === 3 ? [0, 1, 2] : list.map((_, i) => i);
+const pos = ['l', 'c', 'r'];
+---
+<figure class="screens" data-count={list.length}>
+  <div class="screens__stage">
+    <div class="screens__light" aria-hidden="true"></div>
+    <div class="screens__floor" aria-hidden="true"></div>
+    {slots.map((i, k) => (
+      <Device
+        class={`screens__d screens__d--${pos[k]}`}
+        src={list[i]!.src}
+        alt={alts[i] ?? list[i]!.caption}
+        label={labels[i]}
+        index={i}
+        sizes={pos[k] === 'c' ? '(max-width: 600px) 54vw, (max-width: 760px) 40vw, (max-width: 1200px) 24vw, 300px' : '(max-width: 600px) 34vw, (max-width: 760px) 32vw, (max-width: 1200px) 19vw, 240px'}
+        widths={pos[k] === 'c' ? [240, 360, 480, 640] : [200, 300, 400, 520]}
+        eager={eager && pos[k] === 'c'}
+      />
+    ))}
+  </div>
+  <figcaption class="screens__cap">{caption}</figcaption>
+</figure>
+
+<style>
+  .screens { margin: 0; }
+  .screens__stage { position: relative; aspect-ratio: 1.08; isolation: isolate; }
+  /* Light from behind the devices, in the product colour; the screens are never tinted. */
+  .screens__light {
+    position: absolute; inset: 2% -6% 6%; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(38% 44% at 50% 44%, rgba(var(--p-glow, 61, 123, 255), 0.42), transparent 72%),
+      radial-gradient(30% 34% at 72% 62%, rgba(var(--p-glow2, 46, 230, 214), 0.16), transparent 75%),
+      radial-gradient(60% 70% at 50% 55%, rgba(var(--p-glow, 61, 123, 255), 0.12), transparent 80%);
+  }
+  .screens__floor {
+    position: absolute; left: 6%; right: 6%; bottom: 3%; height: 1px; z-index: -1;
+    background: linear-gradient(90deg, transparent, rgba(var(--p-glow2, 46, 230, 214), 0.5) 50%, transparent);
+  }
+  .screens__floor::after {
+    content: ''; position: absolute; left: 15%; right: 15%; top: 0; height: 60px;
+    background: radial-gradient(50% 100% at 50% 0%, rgba(var(--p-glow, 61, 123, 255), 0.22), transparent 70%);
+  }
+  .screens :global(.screens__d) { position: absolute; }
+  .screens :global(.screens__d--c) { left: 32%; width: 36%; top: 0; z-index: 3; }
+  .screens :global(.screens__d--l) { left: 3%; width: 29%; top: 11%; z-index: 2; }
+  .screens :global(.screens__d--r) { right: 3%; width: 29%; top: 11%; z-index: 2; }
+  .screens :global(.screens__d--l .device__body), .screens :global(.screens__d--r .device__body) { filter: brightness(0.88) saturate(0.95); }
+  .screens :global(.screens__d--r .device__label) { justify-content: flex-end; }
+  /* Phones: the signature screen leads at about half the width so its text stays legible; the
+     other two sit behind it. Labels are dropped (the alt text and the case study name the screens). */
+  @media (max-width: 600px) {
+    .screens__light { inset: 2% 0 6%; }
+    .screens__stage { aspect-ratio: 0.86; }
+    .screens :global(.screens__d--c) { left: 23%; width: 54%; }
+    .screens :global(.screens__d--l) { left: 0; width: 34%; top: 14%; }
+    .screens :global(.screens__d--r) { right: 0; width: 34%; top: 14%; }
+    .screens :global(.device__label) { display: none; }
+  }
+  .screens__cap { margin-top: 14px; font: 500 11px/1.4 var(--mono); letter-spacing: 0.06em; color: var(--subtle); text-align: center; }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .screens :global(.screens__d--l) { animation: scr-l linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+      .screens :global(.screens__d--r) { animation: scr-r linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+      .screens :global(.screens__d--c) { animation: scr-c linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+      .screens__light { animation: scr-light linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
+    }
+  }
+  @keyframes scr-l { from { translate: 18% 12%; } }
+  @keyframes scr-r { from { translate: -18% 16%; } }
+  @keyframes scr-c { from { translate: 0 6%; } }
+  @keyframes scr-light { from { opacity: 0.35; scale: 0.85; } }
+</style>

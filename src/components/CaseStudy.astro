@@ -1,0 +1,185 @@
+---
+/**
+ * Case study page (7 projects × EN/TR). Header with the project name (h1) and tagline
+ * (.case__tag), the product stage or schematic, then a numbered technical sheet:
+ * problem → approach → technologies → verified results, with key facts alongside.
+ */
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import ProjectVisual from './work/ProjectVisual.astro';
+import ProjectLinks from './work/ProjectLinks.astro';
+import Screens from './work/Screens.astro';
+import { toneStyle } from './work/product';
+import type { Locale } from '../content/types';
+import { projects, type ProjectMeta } from '../content/shared';
+import { shotsFor } from '../content/media';
+import { getDict, localePath } from '../i18n';
+
+interface Props { locale: Locale; project: ProjectMeta }
+const { locale, project } = Astro.props;
+const t = getDict(locale);
+const w = t.work;
+const cs = t.caseStudy;
+const c = w.projects[project.id];
+const idx = projects.indexOf(project);
+const next = projects[(idx + 1) % projects.length]!;
+const shots = project.visual === 'screens' ? shotsFor(project.id) : [];
+const caption = (file: string, fallback: string) => c.captions?.[file.split('/')[1]!.replace('.png', '')] ?? fallback;
+const pad = (n: number) => String(n).padStart(2, '0');
+// Status lines of studies already start with the kind ("Proof of concept · …"); do not repeat it.
+const kind = w.kinds[project.kind];
+const metaTail = c.status.startsWith(kind) ? c.status.slice(kind.length).replace(/^\s*·\s*/, '') : c.status;
+const sections = [
+  { k: w.labels.problem, body: c.problem },
+  { k: w.labels.approach, body: c.approach },
+];
+---
+<Base locale={locale} title={t.meta.caseTitle(project.name)} description={`${project.name}: ${c.tagline} ${c.purpose}`} bodyClass="case-page">
+  <Header locale={locale} />
+  <main id="content" tabindex="-1" class:list={['case', { 'case--product': shots.length > 0 }]} style={toneStyle(project.id)}>
+    <div class="case__light" aria-hidden="true"></div>
+
+    <header class="wrap case__head">
+      <a class="case__back mono" href={`${localePath(locale, '/')}#work`}><span aria-hidden="true">← </span>{w.back}</a>
+      <div class="case__headgrid">
+        <div>
+          <p class="case__meta mono"><span class="case__kind">{kind}</span><span aria-hidden="true">·</span>{metaTail}</p>
+          <h1 class:list={['case__name', { 'case__name--long': project.name.length > 16 }]}>{project.name}</h1>
+          <p class="case__tag">{c.tagline}</p>
+        </div>
+        <div class="case__intro">
+          <p class="case__purpose">{c.purpose}</p>
+          <ProjectLinks project={project} locale={locale} caseLink={false} />
+          {shots.length > 0 && <p class="case__note">{w.webDemo}</p>}
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap case__visual">
+      {shots.length > 0 ? (
+        <>
+          <div class="case__stage">
+            <Screens shots={shots} alts={shots.map(() => '')} labels={c.screens} eager caption={cs.screensTitle} />
+          </div>
+          <ol class="case__shots">
+            {shots.slice(0, 3).map((s, i) => (
+              <li><span class="case__shotn mono">{pad(i + 1)}{c.screens?.[i] && <> · {c.screens[i]}</>}</span><span>{caption(s.file, s.caption)}</span></li>
+            ))}
+          </ol>
+        </>
+      ) : (
+        <div class="case__diagram">
+          <h2 class="label case__diagramtitle">{cs.diagramTitle}</h2>
+          <ProjectVisual project={project} locale={locale} />
+        </div>
+      )}
+    </div>
+
+    <div class="wrap case__body">
+      <aside class="case__facts" aria-labelledby="facts-title">
+        <h2 class="label" id="facts-title">{cs.overview}</h2>
+        <dl>
+          <div><dt>{w.labels.status}</dt><dd>{c.status}</dd></div>
+          <div><dt>{w.labels.stack}</dt><dd><ul class="case__stack">{project.stack.map((s) => <li>{s}</li>)}</ul></dd></div>
+        </dl>
+        {project.id === 'nats' && (
+          <div class="case__lab">
+            <p>{t.lab.measuredNote}</p>
+            <a class="link" href={`${localePath(locale, '/')}#lab`}>{cs.labLink}<span aria-hidden="true"> →</span></a>
+          </div>
+        )}
+      </aside>
+
+      <div class="case__sheet">
+        {sections.map((s, i) => (
+          <section class="case__sec">
+            <h2 class="case__h"><span class="mono" aria-hidden="true">{pad(i + 1)}</span>{s.k}</h2>
+            <p>{s.body}</p>
+          </section>
+        ))}
+        <section class="case__sec">
+          <h2 class="case__h"><span class="mono" aria-hidden="true">{pad(sections.length + 1)}</span>{w.labels.results}</h2>
+          <ul class="case__results">{c.results.map((r) => <li>{r}</li>)}</ul>
+        </section>
+      </div>
+    </div>
+
+    <nav class="wrap case__next" aria-label={w.next}>
+      <a href={localePath(locale, `/work/${next.slug}/`)}>
+        <span class="label">{w.next}</span>
+        <span class="case__nextname">{next.name}<span aria-hidden="true"> →</span></span>
+        <span class="case__nexttag">{w.projects[next.id].tagline}</span>
+      </a>
+    </nav>
+  </main>
+</Base>
+
+<style>
+  .case { position: relative; padding-top: calc(var(--head) + clamp(24px, 4vw, 56px)); overflow: clip; }
+  .case__light {
+    position: absolute; inset: 0 0 auto 0; height: 1100px; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(46% 40% at 50% 62%, rgba(var(--p-glow, 61, 123, 255), 0.16), transparent 70%),
+      radial-gradient(40% 30% at 85% 10%, rgba(61, 123, 255, 0.08), transparent 70%);
+  }
+  .case__back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13px; color: var(--muted); text-decoration: none; }
+  .case__back:hover { color: var(--text); }
+
+  .case__headgrid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px clamp(32px, 5vw, 88px); align-items: end; margin-top: clamp(16px, 3vw, 40px); }
+  .case__meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .case__kind { color: var(--p-text, var(--cyan)); }
+  .case__name { margin-top: 14px; font: 600 clamp(44px, 5vw + 16px, 120px)/var(--lh-tight) var(--display); letter-spacing: var(--track-name); color: var(--text); overflow-wrap: anywhere; text-wrap: balance; }
+  .case__name--long { font-size: clamp(38px, 3vw + 18px, 80px); }
+  .case__tag { margin-top: 16px; font: 500 clamp(20px, 1vw + 15px, 30px)/1.3 var(--display); letter-spacing: -0.015em; color: var(--p-text, var(--blue-text)); max-width: 32ch; text-wrap: balance; }
+  .case__purpose { font-size: var(--fs-lede); line-height: 1.55; color: var(--muted); margin-bottom: 24px; max-width: 52ch; }
+  .case__note { margin-top: 14px; font-size: var(--fs-small); color: var(--subtle); }
+
+  .case__visual { margin-top: clamp(40px, 6vw, 88px); }
+  .case__stage { max-width: 880px; margin-inline: auto; }
+  .case__shots { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(24px, 3vw, 48px); margin-top: clamp(32px, 4vw, 56px); padding-top: 20px; border-top: 1px solid var(--line); }
+  .case__shots li { display: grid; gap: 8px; align-content: start; font-size: 15px; line-height: 1.55; color: var(--muted); }
+  .case__shotn { font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-text, var(--cyan)); }
+  .case__diagram { max-width: 1040px; margin-inline: auto; }
+  .case__diagramtitle { margin-bottom: 14px; }
+
+  /* ---- Technical sheet ---- */
+  .case__body { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 40px clamp(32px, 5vw, 88px); margin-top: clamp(64px, 8vw, 120px); align-items: start; }
+  .case__facts { position: sticky; top: calc(var(--head) + 28px); padding-top: 18px; border-top: 1px solid var(--line-strong); }
+  .case__facts dl { margin: 14px 0 0; display: grid; gap: 18px; }
+  .case__facts dt { font: 500 var(--fs-label)/1.4 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--subtle); }
+  .case__facts dd { margin: 6px 0 0; color: var(--text); font-size: 15.5px; }
+  .case__stack { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+  .case__stack li { padding: 4px 9px; border-radius: 4px; background: var(--blue-soft); font: 500 12.5px/1.4 var(--mono); color: var(--blue-text); }
+  .case__lab { display: grid; gap: 10px; margin-top: 24px; padding: 18px 18px 18px 20px; border-left: 2px solid var(--cyan); background: var(--surface); font-size: 15px; color: var(--muted); }
+
+  .case__sheet { border-top: 1px solid var(--line-strong); }
+  .case__sec { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 10px clamp(24px, 3vw, 48px); padding: 26px 0 30px; border-bottom: 1px solid var(--line); }
+  .case__h { display: flex; gap: 12px; align-items: baseline; font: 600 19px/1.3 var(--display); letter-spacing: -0.01em; color: var(--text); }
+  .case__h .mono { font-size: 11.5px; font-weight: 500; color: var(--p-text, var(--cyan)); }
+  .case__sec p { font-size: 17px; line-height: 1.7; color: var(--muted); max-width: 64ch; }
+  .case__results { list-style: none; display: grid; gap: 10px; }
+  .case__results li { position: relative; padding-left: 28px; font-size: 17px; color: var(--text); }
+  .case__results li::before {
+    content: ''; position: absolute; left: 3px; top: 0.45em; width: 11px; height: 6px;
+    border-left: 1.5px solid var(--p-text, var(--cyan)); border-bottom: 1.5px solid var(--p-text, var(--cyan)); transform: rotate(-45deg);
+  }
+
+  .case__next { margin-block: clamp(80px, 10vw, 140px) clamp(56px, 7vw, 96px); }
+  .case__next a { display: grid; gap: 10px; padding-top: 28px; border-top: 1px solid var(--line-strong); text-decoration: none; }
+  .case__nextname { font: 600 clamp(34px, 3.4vw + 14px, 80px)/1.02 var(--display); letter-spacing: var(--track-name); color: var(--text); transition: color .3s; }
+  .case__nexttag { color: var(--muted); }
+  .case__next a:hover .case__nextname { color: var(--cyan); }
+
+  @media (max-width: 1023px) {
+    .case__headgrid, .case__body { grid-template-columns: minmax(0, 1fr); }
+    .case__facts { position: static; }
+    .case__sec { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .case__shots { grid-template-columns: 1fr; }
+    .case__sec p, .case__results li { font-size: 16px; }
+  }
+</style>
+<script>
+  import '../scripts/menu';
+</script>

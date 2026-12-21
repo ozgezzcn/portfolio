@@ -1,0 +1,194 @@
+---
+/**
+ * Selected Work. Products are presented like short product films: real screens in device frames,
+ * lit from behind in each product's own colour. Engineering studies without a public build follow
+ * as labelled schematics on a blueprint sheet.
+ */
+import type { Locale } from '../../content/types';
+import { projects } from '../../content/shared';
+import { getDict, localePath } from '../../i18n';
+import ProjectVisual from '../work/ProjectVisual.astro';
+import ProjectLinks from '../work/ProjectLinks.astro';
+import { toneStyle } from '../work/product';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = getDict(locale);
+const w = t.work;
+const products = projects.filter((p) => p.visual === 'screens');
+const studies = projects.filter((p) => p.visual === 'diagram');
+const [lead, ...rest] = studies;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section class="work chapter" id="work" data-chapter="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <header class="work__head">
+      <p class="eyebrow"><span class="eyebrow__n">05</span>{t.nav.chapters[4]!.label}</p>
+      <h2 class="display" id="work-title" data-reveal-lines>{w.title}</h2>
+      <p class="lede">{w.lede}</p>
+    </header>
+
+    <section class="group" aria-labelledby="work-products">
+      <div class="group__head">
+        <h3 class="group__title" id="work-products"><span class="mono" aria-hidden="true">A</span>{w.productsTitle}</h3>
+        <p class="group__lede">{w.productsLede}</p>
+      </div>
+
+      <ol class="films">
+        {products.map((p, i) => {
+          const c = w.projects[p.id];
+          return (
+            <li class:list={['film', { 'film--flip': i % 2 === 1 }]} style={toneStyle(p.id)}>
+              <article class="film__in" aria-labelledby={`p-${p.id}`}>
+                <div class="film__head">
+                  <p class="film__meta mono"><span class="film__n">{pad(i + 1)}</span>{w.kinds[p.kind]}</p>
+                  <h4 class="film__name" id={`p-${p.id}`}>{p.name}</h4>
+                  <p class="film__tag">{c.tagline}</p>
+                </div>
+                <div class="film__visual">
+                  <ProjectVisual project={p} locale={locale} />
+                </div>
+                <div class="film__body">
+                  <dl class="brief">
+                    <div><dt>{w.labels.problem}</dt><dd>{c.brief.problem}</dd></div>
+                    <div><dt>{w.labels.approach}</dt><dd>{c.brief.approach}</dd></div>
+                  </dl>
+                  <p class="stack"><span class="visually-hidden">{w.labels.stack}: </span>{p.stack.map((s) => <span>{s}</span>)}</p>
+                  <ProjectLinks project={p} locale={locale} />
+                </div>
+              </article>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+
+    <section class="group group--studies" aria-labelledby="work-studies">
+      <div class="group__head">
+        <h3 class="group__title" id="work-studies"><span class="mono" aria-hidden="true">B</span>{w.studiesTitle}</h3>
+        <p class="group__lede">{w.studiesLede}</p>
+      </div>
+
+      {lead && (
+        <article class="study-lead" aria-labelledby={`p-${lead.id}`}>
+          <div class="study-lead__visual"><ProjectVisual project={lead} locale={locale} /></div>
+          <div class="study-lead__text">
+            <p class="film__meta mono"><span class="film__n">{pad(products.length + 1)}</span>{w.projects[lead.id].status}</p>
+            <h4 class="study-lead__name" id={`p-${lead.id}`}>{lead.name}</h4>
+            <p class="film__tag">{w.projects[lead.id].tagline}</p>
+            <dl class="brief">
+              <div><dt>{w.labels.problem}</dt><dd>{w.projects[lead.id].brief.problem}</dd></div>
+              <div><dt>{w.labels.approach}</dt><dd>{w.projects[lead.id].brief.approach}</dd></div>
+            </dl>
+            <p class="stack"><span class="visually-hidden">{w.labels.stack}: </span>{lead.stack.map((s) => <span>{s}</span>)}</p>
+            <ProjectLinks project={lead} locale={locale} />
+          </div>
+        </article>
+      )}
+
+      <ul class="studies">
+        {rest.map((p, i) => {
+          const c = w.projects[p.id];
+          return (
+            <li class="study">
+              <a class="study__link" href={localePath(locale, `/work/${p.slug}/`)}>
+                <ProjectVisual project={p} locale={locale} />
+                <span class="film__meta mono"><span class="film__n">{pad(products.length + 2 + i)}</span>{w.kinds[p.kind]}</span>
+                <span class="study__name">{p.name}</span>
+                <span class="study__tag">{c.tagline}</span>
+                <span class="stack">{p.stack.map((s) => <span>{s}</span>)}</span>
+                <span class="study__more">{w.caseStudy}<span aria-hidden="true"> →</span></span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  </div>
+</section>
+
+<style>
+  .work { overflow: clip; }
+  .work__head { max-width: 860px; }
+  .work__head .display { margin: 22px 0 24px; }
+
+  /* ---- Group headings: A · Products, B · Engineering studies ---- */
+  .group { margin-top: clamp(64px, 8vw, 120px); }
+  .group__head {
+    display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 12px clamp(24px, 4vw, 64px); align-items: baseline;
+    padding-top: 20px; border-top: 1px solid var(--line-strong);
+  }
+  .group__title { display: flex; align-items: baseline; gap: 14px; font: 600 var(--fs-h3)/var(--lh-head) var(--display); letter-spacing: var(--track-head); color: var(--text); }
+  .group__title .mono { font-size: 12px; font-weight: 500; color: var(--cyan); letter-spacing: var(--track-label); }
+  .group__lede { color: var(--muted); max-width: 60ch; }
+
+  /* ---- Product films ---- */
+  .films { list-style: none; display: grid; gap: clamp(56px, 9vw, 140px); margin-top: clamp(40px, 6vw, 88px); }
+  .film { position: relative; isolation: isolate; }
+  /* The product's own light, wide and soft, behind the whole scene. */
+  .film::before {
+    content: ''; position: absolute; z-index: -1; inset: -12% -40vw; pointer-events: none;
+    background: radial-gradient(34% 46% at 30% 50%, rgba(var(--p-glow), 0.12), transparent 70%);
+  }
+  .film--flip::before { background: radial-gradient(34% 46% at 70% 50%, rgba(var(--p-glow), 0.12), transparent 70%); }
+  .film__in {
+    display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: 'visual head' 'visual body';
+    grid-template-rows: auto 1fr; column-gap: clamp(32px, 5vw, 88px); align-items: start;
+  }
+  .film--flip .film__in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: 'head visual' 'body visual'; }
+  .film__head { grid-area: head; align-self: end; }
+  .film__visual { grid-area: visual; align-self: center; }
+  .film__body { grid-area: body; }
+
+  .film__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .film__n { color: var(--p-text, var(--cyan)); }
+  .film__name { margin-top: 14px; font: 600 clamp(40px, 3vw + 18px, 76px)/var(--lh-tight) var(--display); letter-spacing: var(--track-name); color: var(--text); }
+  .film__tag { margin-top: 12px; font: 500 clamp(18px, 0.6vw + 15px, 24px)/1.35 var(--display); letter-spacing: -0.015em; color: var(--p-text, var(--text)); max-width: 30ch; text-wrap: balance; }
+  /* Home card: one-line problem and key approach; the full story lives on the case study. */
+  .brief { display: grid; gap: 14px; margin: 22px 0 0; max-width: 54ch; }
+  .brief dt { font: 500 var(--fs-label)/1.4 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--p-text, var(--blue-text)); }
+  .brief dd { margin: 4px 0 0; font-size: 15.5px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
+  .stack { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 20px 0 24px; font: 500 12.5px/1.4 var(--mono); letter-spacing: 0.02em; color: var(--blue-text); }
+  .stack > span:not(.visually-hidden) + span::before { content: '/'; margin: 0 10px; color: var(--faint); }
+
+  /* ---- Engineering studies ---- */
+  .study-lead {
+    display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 88px); align-items: center;
+    margin-top: clamp(40px, 6vw, 72px);
+  }
+  .study-lead__name { margin-top: 14px; font: 600 clamp(30px, 1.8vw + 18px, 48px)/var(--lh-head) var(--display); letter-spacing: var(--track-head); color: var(--text); text-wrap: balance; }
+  .study-lead .film__tag { color: var(--text); }
+  .study-lead .stack { margin-bottom: 20px; }
+
+  .studies { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px); margin-top: clamp(56px, 7vw, 96px); }
+  .study__link { display: flex; flex-direction: column; gap: 8px; height: 100%; text-decoration: none; }
+  .study__link :global(figure) { margin-bottom: 12px; }
+  .study__link :global(svg) { transition: border-color .3s, transform .5s var(--ease-out); }
+  .study__link:hover :global(svg) { border-color: var(--line-strong); transform: translateY(-3px); }
+  .study__name { font: 600 clamp(22px, 0.6vw + 18px, 28px)/1.15 var(--display); letter-spacing: -0.02em; color: var(--text); }
+  .study__tag { color: var(--muted); font-size: 15.5px; }
+  .study .stack { margin: 4px 0 0; }
+  .study__more { margin-top: auto; padding-top: 10px; font-weight: 600; font-size: 15px; color: var(--text); text-decoration: underline; text-decoration-color: rgba(46, 230, 214, 0.5); text-underline-offset: 4px; }
+  .study__link:hover .study__more { text-decoration-color: var(--cyan); }
+
+  @media (max-width: 1023px) {
+    .group__head { grid-template-columns: 1fr; }
+    .film__in, .film--flip .film__in { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'visual' 'body'; grid-template-rows: none; }
+    .film__visual { margin: 28px auto 8px; width: min(100%, 560px); }
+    .film::before, .film--flip::before { background: radial-gradient(60% 30% at 50% 45%, rgba(var(--p-glow), 0.12), transparent 70%); }
+    .study-lead { grid-template-columns: 1fr; }
+    .studies { grid-template-columns: 1fr; max-width: 560px; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .studies { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
+  }
+  /* Phones: the three smaller studies become a compact index. A schematic at 350 px is too small to
+     read, so it stays on the case study page, one tap away. */
+  @media (max-width: 639px) {
+    .studies { gap: 0; margin-top: 48px; border-top: 1px solid var(--line-strong); }
+    .study { border-bottom: 1px solid var(--line); }
+    .study__link { gap: 6px; padding: 20px 0 22px; }
+    .study__link :global(figure) { display: none; }
+    .study__more { padding-top: 6px; }
+  }
+</style>

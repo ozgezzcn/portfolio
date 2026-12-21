@@ -1,0 +1,39 @@
+# Checks every push and pull request. It never deploys: deployment is handled by
+# Cloudflare Pages from the main branch, outside this workflow.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # Placeholder origin so the release gate can run; the real one is set in Cloudflare.
+      SITE_URL: https://ci.invalid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npm run release:check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e:smoke
+        env:
+          CI: 'true'

@@ -1,0 +1,18 @@
+---
+import type { ProjectMeta } from '../../content/shared';
+import type { Locale } from '../../content/types';
+import { shotsFor } from '../../content/media';
+import { getDict } from '../../i18n';
+import Screens from './Screens.astro';
+import Diagram from './Diagram.astro';
+
+interface Props { project: ProjectMeta; locale: Locale; eager?: boolean }
+const { project, locale, eager = false } = Astro.props;
+const t = getDict(locale);
+const copy = t.work.projects[project.id];
+const shots = project.visual === 'screens' ? shotsFor(project.id) : [];
+const alts = shots.map((s) => copy.captions?.[s.file.split('/')[1]!.replace('.png', '')] ?? s.caption);
+---
+{shots.length > 0
+  ? <Screens shots={shots} alts={alts} labels={copy.screens} eager={eager} caption={t.work.gallery} />
+  : <Diagram id={project.id} label={`${project.name}: ${t.work.illustration}`} note={t.work.illustration} />}

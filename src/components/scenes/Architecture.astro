@@ -1,0 +1,249 @@
+---
+/**
+ * Architecture: the stack separates (explode slot, layer tags from the scene) and resolves into a
+ * readable blueprint. The blueprint is plain HTML: two lanes of component cards (request path,
+ * event path) and a detail panel. The WebGL scene lands one lit tile under each card and draws the
+ * routes and packets; without WebGL a static SVG draws the routes and the cards carry their own frame.
+ * Layout: lanes as rows from 720 px, as two columns below; the detail panel sits beside the diagram
+ * from 1200 px and below it otherwise, so labels and panel never overlap.
+ */
+import type { Locale } from '../../content/types';
+import { archEdges, archNodes } from '../../content/shared';
+import { EDGES, LANE, SLOT, code, isoStack, linked, staticRoutes } from '../../scripts/core/model';
+import { getDict } from '../../i18n';
+
+interface Props { locale: Locale }
+const t = getDict(Astro.props.locale);
+const a = t.architecture;
+const SEL = 1; // Backend & APIs: the node most others connect to
+const laneName = (lane: string) => (lane === 'request' ? a.requestPath : a.eventPath);
+const nodes = archNodes.map((n, i) => ({
+  ...n, i, code: code(i), copy: a.nodes[n.id],
+  from: archEdges.filter(([, b]) => b === n.id).map(([x]) => a.nodes[x].title),
+  to: archEdges.filter(([x]) => x === n.id).map(([, b]) => a.nodes[b].title),
+}));
+const rowRoutes = staticRoutes('row', { cardH: 120, corridor: 88 });
+const colRoutes = staticRoutes('col', { cardH: 92, gap: 28 });
+const routeClass = (k: number) => (LANE[EDGES[k]![0]] !== LANE[EDGES[k]![1]] ? 'x' : LANE[EDGES[k]![0]] === 0 ? 'request' : 'event');
+const exploded = isoStack({ gap: 0.36, split: 0.22, half: 0.9, h: 520, cx: 190 }).reverse();
+---
+<section class="arch chapter" id="architecture" data-chapter="architecture" aria-labelledby="arch-title">
+  <div class="wrap arch__intro">
+    <div class="arch__copy" data-arch-copy>
+      <p class="eyebrow" data-reveal><span class="eyebrow__n">02</span>{t.nav.chapters[1]!.label}</p>
+      <h2 class="display arch__title" id="arch-title" data-reveal-lines>{a.title}</h2>
+      <p class="lede" data-reveal>{a.lede}</p>
+      <p class="arch__note" data-reveal>{a.note}</p>
+    </div>
+    <div class="arch__explode" data-slot="explode" aria-hidden="true">
+      <svg class="arch__fallback" viewBox="0 0 560 520" focusable="false">
+        {exploded.map((l, j) => {
+          const i = archNodes.length - 1 - j;
+          return (
+            <g class={`slab slab--${l.lane}`}>
+              <polygon class="slab__side" points={l.left} />
+              <polygon class="slab__side slab__side--r" points={l.right} />
+              <polygon class="slab__top" points={l.top} />
+              <line class="slab__lead" x1={l.label[0] + 6} y1={l.label[1]} x2={l.label[0] + 30} y2={l.label[1]} />
+              <text x={l.label[0] + 38} y={l.label[1] + 4}><tspan class="slab__n">{String(i + 1).padStart(2, '0')}</tspan> {archNodes[i]!.short}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  </div>
+
+  <div class="wrap arch__map" data-arch-map>
+    <p class="map__hint">{a.hint}</p>
+    <div class="map__body">
+      <div class="map">
+        <p class="lane lane--request"><span class="lane__name">{a.requestPath}</span><span class="lane__desc">{a.requestDesc}</span></p>
+        <p class="lane lane--event"><span class="lane__name">{a.eventPath}</span><span class="lane__desc">{a.eventDesc}</span></p>
+        <div class="map__cards" data-slot="map">
+          <svg class="routes routes--row" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            {rowRoutes.map((p, k) => <polyline points={p} class={`route route--${routeClass(k)}`} data-edge={EDGES[k]!.join(',')} />)}
+          </svg>
+          <svg class="routes routes--col" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            {colRoutes.map((p, k) => <polyline points={p} class={`route route--${routeClass(k)}`} data-edge={EDGES[k]!.join(',')} />)}
+          </svg>
+          <ul class="nodes" role="list" aria-label={a.components}>
+            {nodes.map((n) => (
+              <li class="nodes__item" data-lane={n.lane} data-s={SLOT[n.i]}>
+                <button type="button" class={`node node--${n.lane}`} data-arch-node={n.i} data-linked={linked(n.i).join(',')} aria-pressed={n.i === SEL ? 'true' : 'false'} aria-controls="arch-detail">
+                  <span class="node__code">{n.code}</span>
+                  <span class="node__title">{n.copy.title}</span>
+                  <span class="node__role">{n.copy.role}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="detail" id="arch-detail" aria-live="polite">
+        {nodes.map((n) => (
+          <article class:list={['detail__item', { 'is-on': n.i === SEL }]} data-detail={n.i}>
+            <p class="detail__k"><span class={`detail__code detail__code--${n.lane}`}>{n.code}</span>{laneName(n.lane)}</p>
+            <h3 class="detail__title">{n.copy.title}</h3>
+            <p class="detail__role">{n.copy.role}</p>
+            <p class="detail__tech">{n.tech}</p>
+            <dl class="detail__body">
+              <div><dt>{a.detail.problem}</dt><dd>{n.copy.problem}</dd></div>
+              <div><dt>{a.detail.built}</dt><dd>{n.copy.built}</dd></div>
+            </dl>
+            <dl class="detail__links">
+              <div><dt>{a.detail.from}</dt><dd>{n.from.join(', ') || a.detail.none}</dd></div>
+              <div><dt>{a.detail.to}</dt><dd>{n.to.join(', ') || a.detail.none}</dd></div>
+            </dl>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .arch { position: relative; isolation: isolate; }
+  .arch::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(60% 40% at 50% 78%, rgba(61, 123, 255, 0.08), transparent 70%);
+  }
+
+  /* ---------- intro: copy + the exploded stack ---------- */
+  /* Copy top-aligned beside the explode slot: the stack lands below it before spreading into the map. */
+  .arch__intro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 72px); align-items: start; }
+  .arch__title { margin: 22px 0 24px; }
+  .arch__note { margin-top: 22px; padding-left: 14px; border-left: 1px solid var(--line-strong); font-size: var(--fs-small); line-height: 1.5; color: var(--subtle); max-width: 52ch; }
+  .arch__explode { position: relative; height: min(72vh, 680px); min-height: 380px; }
+  .arch__fallback { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transition: opacity 0.6s var(--ease-out); }
+  :global(html.has-core) .arch__fallback { opacity: 0; }
+  .slab__top { fill: rgba(46, 230, 214, 0.08); stroke: rgba(46, 230, 214, 0.75); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .slab__side { fill: #0b1a2c; stroke: rgba(46, 230, 214, 0.45); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .slab__side--r { fill: #08131f; }
+  .slab--event .slab__top { fill: rgba(61, 123, 255, 0.1); stroke: rgba(134, 169, 255, 0.75); }
+  .slab--event .slab__side { fill: #0b1530; stroke: rgba(134, 169, 255, 0.45); }
+  .slab--event .slab__side--r { fill: #081025; }
+  .slab__lead { stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .arch__fallback text { font: 500 17px var(--mono); fill: var(--text); }
+  .slab__n { fill: var(--cyan); }
+  .slab--event .slab__n { fill: var(--blue-text); }
+
+  /* ---------- map: hint, lanes of cards, detail ---------- */
+  /* The map lays out in its own pass, after the intro (splits the chapter's first layout into two short tasks). */
+  .arch__map { margin-top: clamp(40px, 8vh, 96px); content-visibility: auto; contain-intrinsic-size: auto 900px; }
+  .map__hint { font: 500 var(--fs-label)/1.4 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--cyan); }
+  /*
+   * With the scene live, the diagram's labels assemble with the blueprint: story.ts sets --m (0…1) as
+   * the tiles fly in. Text stays hidden while slabs are in flight (they cross this area, so any visible
+   * text would collide with them) and appears over the last stretch as the tiles land. A focused card is
+   * always fully visible, so keyboard users never land on invisible content.
+   */
+  :global(html.has-core) .map__hint, :global(html.has-core) .lane, :global(html.has-core) .node > span { opacity: clamp(0, (var(--m, 1) - 0.62) * 2.64, 1); }
+  :global(html.has-core) .node:focus-visible > span, :global(html.has-core) .map:focus-within .lane { opacity: 1; }
+  .map__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: clamp(28px, 3.5vw, 56px); align-items: start; margin-top: 22px; }
+  .map { display: grid; grid-template-areas: 'req' 'cards' 'evt'; gap: 24px; }
+  .lane { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+  .lane--request { grid-area: req; }
+  .lane--event { grid-area: evt; }
+  .lane__name { display: inline-flex; align-items: center; gap: 8px; font: 500 var(--fs-label)/1.3 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--cyan); }
+  .lane__name::before { content: ''; width: 18px; height: 2px; background: currentColor; }
+  .lane--event .lane__name { color: var(--blue-text); }
+  .lane__desc { font-size: var(--fs-small); color: var(--subtle); }
+
+  .map__cards { grid-area: cards; position: relative; --card-h: 120px; --corr: 88px; }
+  .nodes { position: relative; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: var(--card-h) var(--corr) var(--card-h); }
+  .nodes__item { display: flex; padding-inline: clamp(6px, 0.9vw, 12px); }
+  .nodes__item[data-lane='request'] { grid-row: 1; }
+  .nodes__item[data-lane='event'] { grid-row: 3; }
+  .nodes__item[data-s='0'] { grid-column: 1; }
+  .nodes__item[data-s='1'] { grid-column: 2; }
+  .nodes__item[data-s='2'] { grid-column: 3; }
+  .nodes__item[data-s='3'] { grid-column: 4; }
+
+  /* Card: the fallback frame; with WebGL the scene draws a lit tile under it and the frame goes. */
+  .node {
+    --lane: var(--cyan);
+    position: relative; display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; width: 100%; height: 100%;
+    padding: 14px 14px 12px; text-align: left; cursor: pointer;
+    border: 1px solid color-mix(in srgb, var(--lane) 45%, transparent); border-radius: 4px; background: rgba(13, 26, 48, 0.92);
+    transition: border-color .3s, background-color .3s, opacity .3s;
+  }
+  .node--event { --lane: var(--blue-text); }
+  :global(html.has-core) .node { background: transparent; border-color: transparent; }
+  .node:hover { border-color: var(--lane); }
+  .node:focus-visible { outline-offset: 3px; }
+  .node__code { font: 500 var(--fs-label)/1 var(--mono); letter-spacing: 0.06em; color: var(--lane); }
+  .node__title { font: 600 clamp(14.5px, 0.25vw + 12.5px, 16.5px)/1.2 var(--display); letter-spacing: -0.01em; color: var(--text); overflow-wrap: break-word; hyphens: manual; transition: color .3s; }
+  .node__role { font-size: 13px; line-height: 1.35; color: var(--muted); }
+  .node[aria-pressed='true'] { border-color: var(--text); }
+  :global(html.has-core) .node[aria-pressed='true'] { border-color: transparent; }
+  /* Selected: the frame (or the lit tile's brackets) and an inverted code chip mark it; the title stays off-white for contrast. */
+  .node[aria-pressed='true'] .node__role { color: var(--text); }
+  .node[aria-pressed='true'] .node__code { align-self: flex-start; margin: -3px 0 -3px -5px; padding: 3px 5px; border-radius: 3px; background: var(--lane); color: var(--bg); }
+  .node.is-dim .node__title, .node.is-dim .node__role { color: var(--subtle); }
+
+  .routes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .routes--col { display: none; }
+  :global(html.has-core) .routes { display: none; }
+  .route { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: 0.55; transition: opacity .3s; }
+  .route--request { stroke: var(--cyan); }
+  .route--event { stroke: var(--blue-text); }
+  .route--x { stroke: #9ec9ff; stroke-dasharray: 5 4; }
+  .route.is-hot { opacity: 1; stroke-width: 2.25; }
+  .route.is-dim { opacity: 0.2; }
+
+  .detail { min-width: 0; padding: 22px 22px 20px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--glass); position: relative; }
+  .detail::before { content: ''; position: absolute; left: -1px; top: -1px; width: 14px; height: 14px; border-left: 2px solid var(--cyan); border-top: 2px solid var(--cyan); }
+  :global(html.js) .detail__item:not(.is-on) { display: none; }
+  .detail__item + .detail__item { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+  :global(html.js) .detail__item + .detail__item { margin-top: 0; padding-top: 0; border-top: 0; }
+  .detail__k { display: flex; align-items: center; gap: 10px; font: 500 var(--fs-label)/1.3 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--subtle); }
+  .detail__code { padding: 3px 6px; border-radius: 3px; border: 1px solid currentColor; color: var(--cyan); letter-spacing: 0.04em; }
+  .detail__code--event { color: var(--blue-text); }
+  .detail__title { margin-top: 14px; font: 600 var(--fs-h3)/1.15 var(--display); letter-spacing: -0.02em; }
+  .detail__role { margin-top: 4px; color: var(--muted); font-size: var(--fs-small); }
+  .detail__tech { margin-top: 10px; font: 500 var(--fs-label)/1.5 var(--mono); letter-spacing: 0.02em; color: var(--cyan); }
+  .detail__body { margin: 16px 0 0; display: grid; gap: 12px; }
+  .detail__body dt, .detail__links dt { font: 500 var(--fs-label)/1.3 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--subtle); }
+  .detail__body dd { margin: 4px 0 0; font-size: 15px; line-height: 1.55; color: var(--text); }
+  .detail__links { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+  .detail__links div { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr); gap: 10px; align-items: baseline; }
+  .detail__links dd { margin: 0; font-size: var(--fs-small); color: var(--muted); }
+
+  @media (max-width: 1199.98px) {
+    .map__body { grid-template-columns: minmax(0, 1fr); }
+    .detail { max-width: 720px; }
+  }
+  @media (max-width: 959.98px) {
+    .arch__intro { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .arch__explode { height: clamp(320px, 88vw, 520px); min-height: 0; }
+  }
+  /* Lanes as two columns: request on the left, event on the right, flow top to bottom. */
+  @media (max-width: 719.98px) {
+    .map { grid-template-areas: 'req evt' 'cards cards'; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12%; row-gap: 16px; }
+    .lane { flex-direction: column; gap: 4px; }
+    .lane__desc { font-size: 13px; line-height: 1.35; }
+    .map__cards { --card-h: 92px; --gap: 28px; }
+    .nodes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12%; grid-template-rows: repeat(4, var(--card-h)); row-gap: var(--gap); }
+    .nodes__item { padding-inline: 0; }
+    .nodes__item[data-lane='request'] { grid-column: 1; }
+    .nodes__item[data-lane='event'] { grid-column: 2; }
+    .nodes__item[data-s='0'] { grid-row: 1; }
+    .nodes__item[data-s='1'] { grid-row: 2; }
+    .nodes__item[data-s='2'] { grid-row: 3; }
+    .nodes__item[data-s='3'] { grid-row: 4; }
+    .node { padding: 11px 11px 10px; gap: 5px; }
+    .node__title { font-size: 14.5px; }
+    .node__role { display: none; }
+    .routes--row { display: none; }
+    .routes--col { display: block; }
+    :global(html.has-core) .routes--col { display: none; }
+    .detail { padding: 18px 16px 16px; }
+    .detail__links div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  }
+  @media (max-width: 359.98px) {
+    .map, .nodes { column-gap: 9%; }
+    .node { padding-inline: 9px; }
+    .node__title { font-size: 13px; letter-spacing: -0.015em; }
+  }
+</style>

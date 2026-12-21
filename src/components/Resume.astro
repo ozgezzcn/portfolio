@@ -1,0 +1,118 @@
+---
+/**
+ * Web résumé, print-styled (A4). The source of the downloadable PDF (scripts/build-resume.mjs).
+ * Deliberately omits the phone number that appears on the private CV.
+ */
+import '../styles/global.css';
+import Fonts from './Fonts.astro';
+import type { Locale } from '../content/types';
+import { certification, education, person, projects, roles } from '../content/shared';
+import { getDict, htmlLang, localePath } from '../i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = getDict(locale);
+const r = t.resume;
+const cvProjects = projects.filter((p) => ['nats', 'hybrid', 'kibana', 'siem', 'kesfiyat', 'walio', 'kelmino'].includes(p.id));
+---
+<!doctype html>
+<html lang={htmlLang[locale]} class="cv-html">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{person.name} — {r.title}</title>
+    <meta name="description" content={t.meta.description} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Fonts />
+  </head>
+  <body class="cv-page">
+    <main class="cv">
+      <p class="cv__tools"><a href={localePath(locale, '/')}>← {person.name}</a> · <a href={person.resume[locale]} download>{r.download}</a></p>
+      <header class="cv__head">
+        <h1>{person.name}</h1>
+        <p class="cv__role">Software Engineer · C# / .NET · Backend & Full Stack</p>
+        <p class="cv__contact">{person.location} · <a href={`mailto:${person.email}`}>{person.email}</a> · <a href={person.links.linkedin}>linkedin.com/in/ozgezzcn</a> · <a href={person.links.github}>github.com/ozgezzcn</a></p>
+      </header>
+      <section><h2>{r.summaryTitle}</h2><p>{r.summary}</p></section>
+      <section>
+        <h2>{r.experienceTitle}</h2>
+        {roles.map((ro) => {
+          const c = t.experience.roles[ro.id];
+          return (
+            <article class="cv__role-item">
+              <div class="cv__row"><strong>{ro.company}</strong><span>{ro.period[locale]}</span></div>
+              <div class="cv__row cv__sub"><em>{c.title}</em><span>{ro.place}</span></div>
+              {c.products && <p class="cv__products">{c.products}</p>}
+              <ul>{c.groups.length ? c.groups.flatMap((g) => g.items).map((it) => <li>{it}</li>) : <li>{c.summary}</li>}</ul>
+            </article>
+          );
+        })}
+      </section>
+      <section>
+        <h2>{r.skillsTitle}</h2>
+        <dl class="cv__skills">{r.skills.map((s) => (<div><dt>{s.k}</dt><dd>{s.v}</dd></div>))}</dl>
+      </section>
+      <section>
+        <h2>{r.projectsTitle}</h2>
+        {cvProjects.map((p) => {
+          const c = t.work.projects[p.id];
+          return (
+            <article class="cv__proj">
+              <div class="cv__row"><strong>{p.name}</strong><span>{t.work.kinds[p.kind]}</span></div>
+              <p>{c.purpose} <span class="cv__stack">({p.stack.join(', ')})</span>{p.demo && <> · <a href={p.demo}>{p.demo.replace('https://', '')}</a></>}</p>
+            </article>
+          );
+        })}
+      </section>
+      <section class="cv__two">
+        <div>
+          <h2>{r.educationTitle}</h2>
+          <div class="cv__row"><strong>{locale === 'tr' ? education.schoolTr : education.school}</strong><span>{education.period}</span></div>
+          <p><em>{t.approach.degree}</em></p>
+        </div>
+        <div>
+          <h2>{r.certificationsTitle}</h2>
+          <div class="cv__row"><strong>{t.approach.certification}</strong><span>{certification.date[locale]}</span></div>
+          <p>{certification.issuer}</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  html.cv-html { background: #e9eef4; color-scheme: light; }
+  .cv-page { background: #e9eef4; color: #0a1324; font-family: var(--sans); }
+  .cv { max-width: 210mm; margin: 24px auto; padding: 16mm 15mm; background: #fff; font-family: var(--sans); font-size: 10pt; line-height: 1.45; color: #1a2436; }
+  .cv a { color: #2456d6; }
+  .cv__tools { font-size: 12px; margin-bottom: 16px; }
+  .cv h1 { font: 600 28pt/1.15 var(--display); letter-spacing: -0.03em; color: #0a1324; padding-top: 2pt; }
+  .cv__role { margin-top: 6px; font: 500 11pt/1.4 var(--display); letter-spacing: -0.005em; color: #33435a; }
+  .cv__contact { margin-top: 4px; font-size: 9pt; color: #55657c; }
+  .cv h2 { margin: 14pt 0 6pt; padding-bottom: 3pt; border-bottom: 1px solid #b8c4d4; font: 600 9pt/1 var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: #0a1324; }
+  .cv__row { display: flex; justify-content: space-between; gap: 12px; }
+  .cv__sub { color: #55657c; }
+  .cv em { font-style: normal; font-weight: 500; }
+  .cv strong { font-weight: 600; color: #0a1324; }
+  .cv__role-item + .cv__role-item, .cv__proj + .cv__proj { margin-top: 8pt; }
+  .cv ul { margin: 4pt 0 0 14pt; padding: 0; }
+  .cv li { margin-top: 2pt; }
+  .cv__products { margin-top: 3pt; color: #33435a; }
+  .cv__skills { margin: 0; display: grid; gap: 3pt; }
+  .cv__skills div { display: grid; grid-template-columns: 42mm 1fr; gap: 6px; }
+  .cv__skills dt { font-weight: 600; }
+  .cv__skills dd { margin: 0; }
+  .cv__stack { color: #55657c; }
+  .cv__two { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+  @media screen and (max-width: 600px) { .cv { margin: 0; padding: 24px 18px; } .cv__skills div { grid-template-columns: 1fr; } .cv__two { grid-template-columns: 1fr; } }
+  @media print {
+    @page { size: A4; margin: 12mm 13mm; }
+    html.cv-html, .cv-page { background: #fff; }
+    .cv { margin: 0; padding: 0; max-width: none; box-shadow: none; }
+    .cv__tools { display: none; }
+    .cv__role-item, .cv__proj, .cv__skills div { break-inside: avoid; }
+    .cv h2 { break-after: avoid; page-break-after: avoid; }
+    .cv a { color: #2456d6; text-decoration: none; }
+  }
+</style>

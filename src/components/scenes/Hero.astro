@@ -1,0 +1,157 @@
+---
+/**
+ * Hero: a technical drawing sheet. The name is its title; the stack (the signature scene) is the
+ * drawing, and the title block beside it carries the lede, role, domain and the calls to action.
+ * Desktop (from 960 px): name across the top, then text on the left and the stack on the right. The
+ * right column holds no text all the way down into the architecture intro, so the stack can travel
+ * from this slot to the explode slot as one object without crossing any copy (see story.ts).
+ * Narrow: kicker, stack, name, title block, so name, identity and CTAs share the first screen.
+ * The slot reserves the stack's space; until WebGL boots (or without it) a static SVG stack fills it.
+ */
+import type { Locale } from '../../content/types';
+import { person } from '../../content/shared';
+import { isoStack } from '../../scripts/core/model';
+import { getDict } from '../../i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = getDict(locale);
+const h = t.hero;
+const [first, last] = person.name.split(' ');
+const layers = isoStack({ gap: 0.125, split: 0.07, half: 1, h: 340 }).reverse();
+---
+<section class="hero chapter" id="signal" data-chapter="signal" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <p class="hero__kicker"><span class="eyebrow__n">01</span><span>{h.kicker}</span></p>
+    <h1 class="hero__name" id="hero-title"><span>{first}</span> <span>{last}</span></h1>
+    <div class="hero__slot" data-slot="hero" aria-hidden="true">
+      <svg class="hero__fallback" viewBox="0 0 400 340" focusable="false">
+        {layers.map((l) => (
+          <g class={`slab slab--${l.lane}`}>
+            <polygon class="slab__side" points={l.left} />
+            <polygon class="slab__side slab__side--r" points={l.right} />
+            <polygon class="slab__top" points={l.top} />
+          </g>
+        ))}
+      </svg>
+    </div>
+    <div class="hero__info">
+      <p class="hero__lede">{h.lede}</p>
+      <div class="hero__block">
+        <i class="hero__rule" aria-hidden="true"></i>
+        <p class="hero__role"><strong>{h.title}</strong><span>{h.role}</span></p>
+        <p class="hero__domain">
+          <span class="hero__dlabel">{h.domainLabel}</span>
+          <span class="hero__dvalue">{h.domain}</span>
+          <span class="hero__focus">{h.focus}</span>
+        </p>
+        <div class="hero__cta">
+          <a class="btn btn--primary" href="#work">{h.ctaWork}
+            <svg class="btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </a>
+          <a class="btn" href={person.resume[locale]} download>{h.ctaResume}
+            <svg class="btn__icon hero__dl" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+          </a>
+          <a class="btn btn--ghost" href="#contact">{h.ctaContact}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative; isolation: isolate; min-height: 100svh; display: flex; flex-direction: column;
+    padding-block: calc(var(--head) + clamp(16px, 3.5vh, 44px)) clamp(24px, 5vh, 56px);
+  }
+  /* Studio light behind the stack: cheap CSS, present with or without WebGL. */
+  .hero::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(40% 44% at 72% 62%, rgba(61, 123, 255, 0.13), transparent 70%),
+      radial-gradient(28% 30% at 70% 58%, rgba(46, 230, 214, 0.07), transparent 70%);
+  }
+  .hero__grid {
+    flex: 1; display: grid; column-gap: clamp(24px, 3vw, 56px);
+    grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
+    grid-template-rows: auto auto auto; align-content: center;
+    grid-template-areas: 'kicker kicker' 'name name' 'info slot';
+  }
+  .hero__kicker { grid-area: kicker; display: flex; gap: 10px; align-items: baseline; font: 500 var(--fs-label)/1.4 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
+  .hero__slot { grid-area: slot; position: relative; min-height: min(50vh, 520px); }
+  .hero__fallback { position: absolute; left: 50%; top: 50%; width: min(100%, 560px); height: auto; max-height: 100%; translate: -50% -50%; overflow: visible; transition: opacity 0.6s var(--ease-out); }
+  :global(html.has-core) .hero__fallback { opacity: 0; }
+  .slab__top { fill: rgba(46, 230, 214, 0.08); stroke: rgba(46, 230, 214, 0.75); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .slab__side { fill: #0b1a2c; stroke: rgba(46, 230, 214, 0.45); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .slab__side--r { fill: #08131f; }
+  .slab--event .slab__top { fill: rgba(61, 123, 255, 0.1); stroke: rgba(134, 169, 255, 0.75); }
+  .slab--event .slab__side { fill: #0b1530; stroke: rgba(134, 169, 255, 0.45); }
+  .slab--event .slab__side--r { fill: #081025; }
+  .hero__info { grid-area: info; align-self: center; display: flex; flex-direction: column; }
+  .hero__lede { max-width: 40ch; font-size: var(--fs-lede); line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+
+  /* The name: Sora, the strongest element on the page; the title of the sheet. */
+  .hero__name {
+    grid-area: name; position: relative; z-index: 1; margin: clamp(18px, 2.6vh, 30px) 0 clamp(12px, 2.4vh, 28px) -0.04em;
+    font-family: var(--display); font-weight: 600; font-size: var(--fs-name); line-height: var(--lh-tight);
+    letter-spacing: var(--track-name); color: var(--text); white-space: nowrap;
+  }
+  .hero__name span { display: inline-block; }
+
+  /* Title block: a rule with registration ticks, then role · domain · actions. */
+  .hero__block {
+    position: relative; display: grid; align-items: start; margin-top: clamp(22px, 3.4vh, 36px);
+    grid-template-columns: minmax(0, 1fr); gap: 18px clamp(20px, 2.4vw, 36px); padding-top: 20px;
+  }
+  .hero__rule { position: absolute; inset: 0 0 auto 0; height: 1px; background: var(--line-strong); }
+  .hero__rule::before, .hero__rule::after {
+    content: ''; position: absolute; top: -4px; width: 9px; height: 9px; translate: -50% 0;
+    background: linear-gradient(var(--subtle), var(--subtle)) center / 1px 100% no-repeat, linear-gradient(var(--subtle), var(--subtle)) center / 100% 1px no-repeat;
+  }
+  .hero__rule::before { left: 0; }
+  .hero__rule::after { left: 100%; }
+  .hero__role { display: flex; flex-direction: column; gap: 6px; }
+  .hero__role strong { font: 600 var(--fs-h3)/1.15 var(--display); letter-spacing: -0.02em; color: var(--text); }
+  .hero__role span { font-size: var(--fs-body); line-height: 1.45; color: var(--muted); max-width: 44ch; }
+  .hero__domain { display: flex; flex-direction: column; gap: 4px; }
+  .hero__dlabel { font: 500 var(--fs-label)/1.4 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--subtle); }
+  .hero__dvalue { font-size: var(--fs-body); font-weight: 600; color: var(--text); }
+  .hero__focus { font-size: var(--fs-small); line-height: 1.5; color: var(--muted); max-width: 46ch; }
+  .hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+
+  /* Narrow: one column. Kicker, stack, name, title block; the lede follows below the first screen. */
+  @media (max-width: 959.98px) {
+    .hero { min-height: auto; padding-block: calc(var(--head) + 14px) clamp(20px, 4vh, 44px); }
+    .hero__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: 'kicker' 'slot' 'name' 'info'; }
+    .hero__slot { height: clamp(150px, 34svh, 400px); min-height: 0; margin-top: 4px; }
+    .hero__name { margin: -6px 0 16px -0.04em; font-size: calc(var(--fs-name) * 1.22); }
+    .hero__info { align-self: auto; }
+    .hero__lede { order: 2; margin-top: 32px; }
+    .hero__block { margin-top: 0; gap: 14px; padding-top: 16px; }
+    .hero__cta { margin-top: 4px; }
+  }
+  @media (min-width: 600px) and (max-width: 959.98px) {
+    .hero__block { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .hero__cta { grid-column: 1 / -1; }
+  }
+  @media (max-width: 599.98px) {
+    .hero__name { font-size: max(var(--fs-name), 16.4vw); white-space: normal; }
+    .hero__name span { display: block; }
+    .hero__role strong { font-size: 19px; }
+    .hero__role span, .hero__dvalue { font-size: 15px; }
+    .hero__focus { font-size: 13.5px; }
+    .hero__cta .btn { min-height: 44px; padding-inline: 16px; }
+    .hero__cta .btn--primary { flex: 1 1 100%; }
+    .hero__cta .btn:not(.btn--primary) { flex: 1 1 auto; }
+    .hero__cta .btn--ghost { flex: 0 0 auto; }
+    .hero__dl { display: none; }
+  }
+  @media (max-width: 599.98px) and (max-height: 800px) {
+    .hero__slot { height: clamp(130px, 26svh, 200px); }
+    .hero__block { gap: 10px; padding-top: 12px; }
+    .hero__name { margin-bottom: 10px; }
+    .hero__kicker { font-size: 11px; }
+    /* Short phones: the longer focus line gives way so all three actions fit on the first screen. */
+    .hero__focus { display: none; }
+  }
+</style>
