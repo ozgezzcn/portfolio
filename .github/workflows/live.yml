@@ -39,7 +39,7 @@ jobs:
         env:
           BASE_URL: ${{ vars.SITE_URL }}
       - name: Lighthouse, 3 runs
-        run: for i in 1 2 3; do echo "== run $i"; node tests/lighthouse.mjs "$SITE_URL"; done
+        run: for i in 1 2 3; do echo "== run $i"; RUN=$i node tests/lighthouse.mjs "$SITE_URL"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
