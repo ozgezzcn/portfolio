@@ -6,7 +6,7 @@ The site is a static, bilingual (English / Turkish) Astro site. It has a WebGL s
 
 ![Home page, desktop](docs/screenshot.webp)
 
-> **Status:** release candidate. It is not deployed yet; the live address will be added here once it is.
+**Live site:** https://ozgenurozcan.pages.dev
 
 ## Features
 
@@ -23,7 +23,7 @@ The site is a static, bilingual (English / Turkish) Astro site. It has a WebGL s
 | Rendering | WebGL2 in a Web Worker through `OffscreenCanvas`, with a main-thread fallback |
 | Styling | Plain CSS with design tokens, self-hosted variable fonts (Sora, Inter Tight, Geist Mono) |
 | Quality | ESLint, `astro check`, Vitest, Playwright, axe-core, Lighthouse |
-| Hosting | Cloudflare Pages (planned) |
+| Hosting | Cloudflare Pages (Direct Upload from GitHub Actions) |
 
 No UI framework, no analytics, no third-party scripts, no external requests at runtime.
 
@@ -66,17 +66,27 @@ English at `/`, Turkish at `/tr/`, with matching case-study URLs. Each page link
 
 ## Performance
 
-Measured on the production build, served locally (`astro preview`), with Lighthouse 13 (3 runs per page, mobile and desktop presets) and Chrome DevTools traces:
+All figures are Lighthouse 13 lab measurements (simulated throttling for mobile, the desktop preset for desktop) on four sampled pages: home EN/TR and two case studies. They are not field data and do not guarantee the same experience on every device or network.
+
+**Live site** (`https://ozgenurozcan.pages.dev`, measured from a GitHub Actions Ubuntu runner, 3 runs, December 2026):
 
 | Measure | Result |
 |---|---|
-| Lighthouse performance, accessibility, best practices, SEO | 100 on all 4 sampled pages (home EN/TR, two case studies), mobile and desktop |
-| Largest Contentful Paint, simulated mobile | 0.9–1.7 s |
+| Performance, accessibility, best practices, SEO | 100 in all 24 runs (4 pages × mobile/desktop × 3) |
+| Largest Contentful Paint, mobile | 0.9–1.3 s |
+| Largest Contentful Paint, desktop | 0.3–0.4 s |
+| Cumulative Layout Shift | 0–0.017 |
+| Total Blocking Time | 0–10 ms |
+| Transfer, mobile | home 153 KB, Turkish home 274 KB, case studies 122–212 KB |
+
+**Local production build** (`astro preview` on a Windows laptop with a GPU, 3 runs, plus Chrome DevTools traces):
+
+| Measure | Result |
+|---|---|
+| Performance, accessibility, best practices, SEO | 100 in all runs |
+| Largest Contentful Paint, mobile | 0.9–1.7 s |
 | Cumulative Layout Shift / Total Blocking Time | 0 / 0 ms |
 | Scroll frame time, p95 | 16.7–16.8 ms (desktop and 4× CPU throttling) |
-| Home page transfer | ~154 KB (JS 16 KB, CSS 17 KB, fonts 100 KB) |
-
-These are lab measurements on one machine and a local server. They are not field data and do not guarantee the same experience on every device or network.
 
 ## Local development
 
@@ -114,19 +124,23 @@ npm run preview    # http://127.0.0.1:4500
 
 ## Deployment
 
-Planned target: **Cloudflare Pages** with its Git integration on the `main` branch.
+The site is hosted on **Cloudflare Pages** (project `ozgenurozcan`) and deployed by GitHub Actions, never by hand.
 
-| Setting | Value |
-|---|---|
-| Build command | `npm run build && npm run release:check` |
-| Build output directory | `dist` |
-| Environment variables | `SITE_URL` (the production origin), `NODE_VERSION` = `24.11.1` |
+```mermaid
+flowchart LR
+  pr["Pull request"] --> check["CI: check<br/>lint · types · unit · build<br/>release gate · E2E smoke"]
+  check -->|merge, main is protected| main["main"]
+  main --> check2["CI: check"]
+  check2 -->|only if it passes| deploy["CI: deploy<br/>build with SITE_URL<br/>wrangler pages deploy"]
+  deploy --> live["Live verification<br/>HTTP/headers/SEO/links<br/>E2E · Lighthouse"]
+```
 
-- `dist/_headers` sets the security and cache headers, and `dist/404.html` is served for unknown paths.
-- Pull requests and other branches get preview deployments; production follows `main`.
-- Rollback: Cloudflare dashboard → the Pages project → Deployments → "Rollback to this deployment".
-
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, type check, unit tests, build, release check and the E2E smoke suite on every push and pull request. It never deploys.
+- `main` is protected: changes arrive through a pull request whose `check` job has passed; force pushes and deletion are blocked, for administrators too.
+- `.github/workflows/ci.yml`: the `check` job runs on every push and pull request. The `deploy` job runs only for pushes to `main`, only after `check` succeeds, and uploads `dist` with a pinned wrangler.
+- `.github/workflows/live.yml` then checks the deployed site from outside: `tests/live-check.mjs` (HTTPS redirect, status codes, security and cache headers, canonical/hreflang/Open Graph, sitemap/robots, downloads, outbound links), the E2E suite, and Lighthouse three times. It can also be started by hand.
+- Configuration lives in GitHub. The repository variables are `SITE_URL` and `CLOUDFLARE_ACCOUNT_ID`. The secret is `CLOUDFLARE_API_TOKEN`, an API token limited to Cloudflare Pages: Edit.
+- `dist/_headers` sets the security and cache headers; `dist/404.html` is served for unknown paths. Preview deployment URLs get `X-Robots-Tag: noindex` from Cloudflare.
+- **Rollback:** Cloudflare dashboard → Workers & Pages → `ozgenurozcan` → Deployments → "Rollback to this deployment". Then revert the change on `main` through a pull request, so the next deployment does not bring it back.
 
 ## License
 
