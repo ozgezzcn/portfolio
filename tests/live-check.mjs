@@ -31,8 +31,16 @@ for (const url of locs) {
   const ogUrl = html.match(/<meta property="og:url" content="([^"]+)"/)?.[1];
   const ogImage = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
-  ok(res.status === 200 && canonical === url && ogUrl === url && alternates.join() === 'en,tr,x-default' && ogImage?.startsWith(`${base}/og/`) && !/noindex/.test(html) && !titles.has(title),
-    `${path}: 200, canonical/og:url = self, hreflang en/tr/x-default, og:image, indexable, unique title`);
+  const problems = [
+    res.status !== 200 && `status ${res.status}`,
+    canonical !== url && `canonical ${canonical}`,
+    ogUrl !== url && `og:url ${ogUrl}`,
+    [...alternates].sort().join() !== 'en,tr,x-default' && `hreflang ${alternates.join()}`,
+    !ogImage?.startsWith(`${base}/og/`) && `og:image ${ogImage}`,
+    /noindex/.test(html) && 'noindex',
+    titles.has(title) && `duplicate title ${title}`,
+  ].filter(Boolean);
+  ok(problems.length === 0, `${path}: 200, canonical/og:url = self, hreflang en/tr/x-default, og:image, indexable, unique title${problems.length ? ' — ' + problems.join('; ') : ''}`);
   titles.add(title);
   for (const m of html.matchAll(/href="(https?:\/\/[^"]+)"/g)) if (!m[1].startsWith(base)) outbound.add(m[1]);
 }
