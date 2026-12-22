@@ -31,7 +31,8 @@ describe('content', () => {
   it('never publishes a phone number', () => {
     const all = JSON.stringify({ en, tr, person, projects });
     expect(all).not.toMatch(/\+?90[\s-]?5\d{2}/);
-    expect(all).not.toMatch(/507\s?339/);
+    // Any Turkish mobile number, same pattern as scripts/release-check.mjs (no digits of a real number in source).
+    expect(all).not.toMatch(/(?<![\d.])(?:\+?90[\s.-]?|0)?\(?5\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?![\d.])/);
   });
 
   it('has unique slugs, https links and copy for every project', () => {

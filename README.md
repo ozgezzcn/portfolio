@@ -68,16 +68,16 @@ English at `/`, Turkish at `/tr/`, with matching case-study URLs. Each page link
 
 All figures are Lighthouse 13 lab measurements (simulated throttling for mobile, the desktop preset for desktop) on four sampled pages: home EN/TR and two case studies. They are not field data and do not guarantee the same experience on every device or network.
 
-**Live site** (`https://ozgenurozcan.pages.dev`, measured from a GitHub Actions Ubuntu runner, 3 runs, December 2026):
+**Live site** (`https://ozgenurozcan.com`, measured from a GitHub Actions Ubuntu runner, 3 runs, December 2026):
 
 | Measure | Result |
 |---|---|
 | Performance, accessibility, best practices, SEO | 100 in all 24 runs (4 pages × mobile/desktop × 3) |
-| Largest Contentful Paint, mobile | 0.9–1.3 s |
-| Largest Contentful Paint, desktop | 0.3–0.4 s |
+| Largest Contentful Paint, mobile | 0.9–1.4 s |
+| Largest Contentful Paint, desktop | 0.2–0.3 s |
 | Cumulative Layout Shift | 0–0.017 |
-| Total Blocking Time | 0–10 ms |
-| Transfer, mobile | home 153 KB, Turkish home 274 KB, case studies 122–212 KB |
+| Total Blocking Time | 0 ms |
+| Transfer, mobile | home 154 KB, Turkish home 276 KB, case studies 122–212 KB |
 
 **Local production build** (`astro preview` on a Windows laptop with a GPU, 3 runs, plus Chrome DevTools traces):
 
