@@ -26,7 +26,7 @@ for (const [route, name] of jobs) {
   await page.goto(base + route, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   const text = await page.evaluate(() => document.body.innerText);
-  if (/\+?90[\s-]?5\d{2}|507\s?339/.test(text)) throw new Error(`Phone number found on ${route}`);
+  if (/(?<![\d.])(?:\+?90[\s.-]?|0)?\(?5\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}(?![\d.])/.test(text)) throw new Error(`Phone number found on ${route}`);
   await page.pdf({ path: path.join(out, name), format: 'A4', printBackground: true, margin: { top: '12mm', bottom: '12mm', left: '13mm', right: '13mm' } });
   fs.mkdirSync(path.join(dist, 'resume'), { recursive: true });
   fs.copyFileSync(path.join(out, name), path.join(dist, 'resume', name));
