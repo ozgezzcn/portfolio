@@ -49,7 +49,8 @@ const security = {
 };
 const cache = {
   '/_astro/*': 'public, max-age=31536000, immutable', // content-hashed file names
-  '/resume/*': 'public, max-age=86400, must-revalidate',
+  // Resume PDFs keep fixed URLs, so they must not be served stale after a deploy: revalidate every time (ETag, 304).
+  '/resume/*': 'public, max-age=0, must-revalidate',
   '/og/*': 'public, max-age=86400',
   // HTML keeps the host's default (revalidate); a catch-all rule here would merge into the rules above.
 };
