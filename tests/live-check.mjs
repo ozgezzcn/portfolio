@@ -81,8 +81,10 @@ const scriptSrc = homeHtml.match(/<script type="module" src="([^"]+)"/)?.[1] ?? 
 const asset = await get(`${base}${scriptSrc}`);
 ok(asset.status === 200 && /max-age=31536000/.test(h(asset, 'cache-control')) && /immutable/.test(h(asset, 'cache-control')), `fingerprinted asset ${scriptSrc}: ${h(asset, 'cache-control')}`);
 ok(!/max-age=31536000/.test(h(home, 'cache-control')), `HTML is not long-cached: ${h(home, 'cache-control')}`);
-const pdf = await get(`${base}/resume/Ozgenur-Ozcan-Resume-EN.pdf`);
-console.log(`INFO  PDF cache-control: ${h(pdf, 'cache-control')}`);
+for (const name of ['Ozgenur-Ozcan-Resume-EN.pdf', 'Ozgenur-Ozcan-CV-TR.pdf']) {
+  const pdf = await get(`${base}/resume/${name}`);
+  ok(/max-age=0\b/.test(h(pdf, 'cache-control')) && /must-revalidate/.test(h(pdf, 'cache-control')), `${name} revalidates on every request, so a new deploy is never served stale: ${h(pdf, 'cache-control')}`);
+}
 ok(!h(home, 'x-robots-tag').includes('noindex'), `production has no X-Robots-Tag noindex (${h(home, 'x-robots-tag') || 'none'})`);
 
 // Preview deployments must not be indexable.
