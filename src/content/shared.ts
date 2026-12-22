@@ -71,10 +71,10 @@ export interface ProjectMeta {
 }
 
 export const projects: ProjectMeta[] = [
-  { id: 'kesfiyat', slug: 'kesfiyat', name: 'Keşfiyat', kind: 'product', stack: ['React Native', 'Expo', 'TypeScript', 'SQLite'], demo: 'https://kesfiyat.kesfiyat.workers.dev', repo: 'https://github.com/ozgezzcn/kesfiyat', visual: 'screens', featured: true },
+  { id: 'kesfiyat', slug: 'kesfiyat', name: 'Keşfiyat', kind: 'product', stack: ['React Native', 'Expo', 'TypeScript', 'SQLite'], demo: 'https://kesfiyat.ozgenurozcan.com', repo: 'https://github.com/ozgezzcn/kesfiyat', visual: 'screens', featured: true },
   { id: 'nats', slug: 'event-driven-alert-processing', name: 'Event-Driven Alert Processing', kind: 'poc', stack: ['.NET 10', 'NATS JetStream', 'Docker Compose', 'xUnit'], visual: 'diagram', featured: true },
-  { id: 'walio', slug: 'walio', name: 'Walio', kind: 'product', stack: ['React Native', 'Expo', 'TypeScript', 'SQLite'], demo: 'https://walio.kesfiyat.workers.dev', repo: 'https://github.com/ozgezzcn/walio', visual: 'screens', featured: true },
-  { id: 'kelmino', slug: 'kelmino', name: 'Kelmino', kind: 'product', stack: ['React Native', 'Expo', 'TypeScript'], demo: 'https://kelmino.kesfiyat.workers.dev', repo: 'https://github.com/ozgezzcn/kelmino', visual: 'screens', featured: true },
+  { id: 'walio', slug: 'walio', name: 'Walio', kind: 'product', stack: ['React Native', 'Expo', 'TypeScript', 'SQLite'], demo: 'https://walio.ozgenurozcan.com', repo: 'https://github.com/ozgezzcn/walio', visual: 'screens', featured: true },
+  { id: 'kelmino', slug: 'kelmino', name: 'Kelmino', kind: 'product', stack: ['React Native', 'Expo', 'TypeScript'], demo: 'https://kelmino.ozgenurozcan.com', repo: 'https://github.com/ozgezzcn/kelmino', visual: 'screens', featured: true },
   { id: 'hybrid', slug: 'hybrid-cloud-ui-architecture', name: 'Hybrid Cloud UI Architecture', kind: 'poc', stack: ['Blazor WebAssembly', 'ASP.NET Core', 'Azure'], visual: 'diagram', featured: false },
   { id: 'kibana', slug: 'mini-kibana', name: 'Mini Kibana', kind: 'personal', stack: ['Blazor', 'Elasticsearch'], visual: 'diagram', featured: false },
   { id: 'siem', slug: 'siem-frontend', name: 'SIEM Frontend', kind: 'personal', stack: ['React', 'JavaScript', 'HTML/CSS'], visual: 'diagram', featured: false },

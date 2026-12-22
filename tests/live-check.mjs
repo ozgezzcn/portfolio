@@ -1,6 +1,6 @@
 // HTTP-level verification of a deployed site: status codes, redirects, security and cache headers,
 // SEO metadata, sitemap/robots, downloads and every outbound link.
-// Usage: node tests/live-check.mjs https://ozgenurozcan.pages.dev [previewUrl]
+// Usage: node tests/live-check.mjs https://ozgenurozcan.com [previewUrl]
 const base = (process.argv[2] ?? '').replace(/\/$/, '');
 const preview = process.argv[3]?.replace(/\/$/, '');
 if (!/^https:\/\//.test(base)) throw new Error('usage: live-check.mjs https://origin [previewUrl]');

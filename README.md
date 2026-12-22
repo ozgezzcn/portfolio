@@ -6,7 +6,7 @@ The site is a static, bilingual (English / Turkish) Astro site. It has a WebGL s
 
 ![Home page, desktop](docs/screenshot.webp)
 
-**Live site:** https://ozgenurozcan.pages.dev
+**Live site:** https://ozgenurozcan.com
 
 ## Features
 
@@ -124,7 +124,7 @@ npm run preview    # http://127.0.0.1:4500
 
 ## Deployment
 
-The site is hosted on **Cloudflare Pages** (project `ozgenurozcan`) and deployed by GitHub Actions, never by hand.
+The site is hosted on **Cloudflare Pages** (project `ozgenurozcan`) and deployed by GitHub Actions, never by hand. It is served at `ozgenurozcan.com`; `www.ozgenurozcan.com` redirects there, and the original `ozgenurozcan.pages.dev` address keeps working (its pages declare the new domain as canonical).
 
 ```mermaid
 flowchart LR
