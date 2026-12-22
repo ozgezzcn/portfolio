@@ -2,10 +2,10 @@ import type { Dictionary } from './types';
 
 export const tr: Dictionary = {
   meta: {
-    title: 'Özgenur Özcan — Yazılım Mühendisi · C# / .NET, Backend ve Güvenlik Ürünleri',
+    title: 'Özgenur Özcan | Yazılım Mühendisi · C# / .NET, Backend ve Güvenlik Ürünleri',
     description:
       'C# ve .NET ekosisteminde 4 yılı aşkın deneyime sahip yazılım mühendisi: kurumsal backend, API ve SDK, event-driven veri hatları ve siber güvenlik ürünleri (SIEM, log yönetimi, veritabanı aktivite izleme).',
-    caseTitle: (name) => `${name} — Vaka çalışması · Özgenur Özcan`,
+    caseTitle: (name) => `${name} | Vaka çalışması · Özgenur Özcan`,
   },
   a11y: {
     skip: 'İçeriğe geç',
@@ -195,10 +195,10 @@ export const tr: Dictionary = {
     reducedNote: 'Hareket azaltma açık olduğu için simülasyon kendiliğinden oynamaz. Her kontrol doğrudan sonucunu gösterir; Oynat ile canlı izleyebilirsiniz.',
     measuredBadge: 'Gerçek PoC’de ölçüldü',
     measuredTitle: 'NATS JetStream ile Event-Driven Alarm İşleme',
-    measuredNote: 'Gerçek bir NATS broker’a karşı çalıştırılan PoC’nin sonuçları (.NET 10, Docker Compose).',
+    measuredNote: 'Gerçek bir NATS broker ile çalıştırılan PoC’nin sonuçları (.NET 10, Docker Compose).',
     measuredContext: 'Production metriği değildir ve yukarıdaki simülasyondan gelmez.',
     measured: [
-      { k: 'Gerçek NATS broker’a karşı otomatik test', v: '52' },
+      { k: 'Gerçek NATS broker ile çalışan otomatik test', v: '52' },
       { k: 'Worker hatası senaryosundaki olay sayısı', v: '20.000' },
       { k: 'Bu senaryoda kaybolan veya tekrarlanan alarm', v: '0' },
     ],
@@ -218,7 +218,7 @@ export const tr: Dictionary = {
       play: 'Simülasyonu sürdürür',
       pause: 'Simülasyonu olduğu yerde dondurur',
       burst: 'Ani bir olay yükü; kuyruk tamponlar',
-      stopWorker: 'Olayı yeniden teslim edilir, partition’ı devredilir',
+      stopWorker: 'Olayı yeniden teslim edilir, partition’ı başka bir worker’a geçer',
       restartWorker: 'Worker 2 partition 2’yi geri alır',
       poison: '3 kez reddedilir, sonra DLQ’ya ayrılır',
     },
@@ -296,7 +296,7 @@ export const tr: Dictionary = {
   },
   work: {
     title: 'Seçili Projeler',
-    lede: 'Tek başıma tasarlayıp geliştirdiğim üç ürün ve profesyonel çalışmama yakın dört mühendislik çalışması.',
+    lede: 'Tek başıma tasarlayıp geliştirdiğim üç ürün ve iş deneyimimle yakından ilişkili dört mühendislik çalışması.',
     labels: { purpose: 'Amaç', problem: 'Problem', approach: 'Yaklaşım', stack: 'Teknolojiler', results: 'Doğrulanan', status: 'Durum' },
     demo: 'Canlı demo',
     source: 'Kaynak kod',
@@ -359,12 +359,12 @@ export const tr: Dictionary = {
         tagline: 'Partition’lı alarm işleme, worker hatası senaryosuyla test edildi.',
         brief: {
           problem: 'Alarm hatları ara noktalarda bozulur: erken onaylanan olay kaybolur, kontrolsüz yeniden teslim edilen olay iki kez işlenir.',
-          approach: 'Açık onay (ack) kullanan partition’lı worker’lar, failover, sınırlı retry ve dead-letter queue; gerçek bir NATS broker’a karşı test edildi.',
+          approach: 'Açık onay (ack) kullanan partition’lı worker’lar, failover, sınırlı retry ve dead-letter queue; gerçek bir NATS broker ile test edildi.',
         },
         purpose: 'NATS JetStream üzerinde alarm işleme için bir PoC. Tek bir soruya yanıt arıyor: bir worker akışın ortasında durduğunda hat garantilerini koruyor mu?',
         problem: 'Alarm hatları ara noktalarda bozulur: erken onaylanan olay kaybolur, kontrolsüz yeniden teslim edilen olay iki kez işlenir.',
-        approach: 'Açık onay (ack) kullanan partition’lı worker’lar, duran worker’ın partition’ının devri (failover), sınırlı retry ve hiçbir zaman işlenemeyecek olaylar için dead-letter queue. Docker Compose içindeki gerçek bir NATS broker’a karşı otomatik testlerle doğrulandı.',
-        results: ['Gerçek NATS broker’a karşı 52 otomatik test', '20.000 olaylık worker hatası senaryosu', 'Bu senaryoda kaybolan veya tekrarlanan alarm olmadı'],
+        approach: 'Açık onay (ack) kullanan partition’lı worker’lar, duran worker’ın partition’ının devri (failover), sınırlı retry ve hiçbir zaman işlenemeyecek olaylar için dead-letter queue. Docker Compose içinde çalışan gerçek bir NATS broker ile otomatik testlerle doğrulandı.',
+        results: ['Gerçek NATS broker ile 52 otomatik test', '20.000 olaylık worker hatası senaryosu', 'Bu senaryoda kaybolan veya tekrarlanan alarm olmadı'],
         status: 'PoC · herkese açık değil',
       },
       hybrid: {
@@ -451,7 +451,7 @@ export const tr: Dictionary = {
     educationTitle: 'Eğitim',
     certificationsTitle: 'Sertifikalar',
     summary:
-      'C# ve .NET ekosisteminde 4 yılı aşkın profesyonel deneyime sahip Yazılım Mühendisi. Kurumsal yazılım mimarisi, backend ve full stack geliştirme, API ve SDK tasarımı, sistem entegrasyonları ve uygulama modernizasyonu alanlarında deneyimli. SIEM, log yönetimi ve veritabanı aktivite izleme platformları başta olmak üzere kurumsal siber güvenlik ürünlerinin geliştirilmesinde kapsamlı teknik deneyim sahibi. Event-driven mimariler, gerçek zamanlı veri işleme, güvenli yazılım geliştirme, test otomasyonu, CI/CD ve yapay zekâ destekli yazılım mühendisliği temel yetkinlik alanları arasında yer almaktadır.',
+      'C# ve .NET ekosisteminde 4 yılı aşkın profesyonel deneyime sahip yazılım mühendisi. Kurumsal yazılım mimarisi, backend ve full stack geliştirme, API ve SDK tasarımı, sistem entegrasyonları ve uygulama modernizasyonu üzerinde çalışıyor. SIEM, log yönetimi ve veritabanı aktivite izleme gibi kurumsal siber güvenlik ürünlerinde uygulamalı deneyime sahip. Başlıca yetkinlikleri: event-driven mimariler, gerçek zamanlı veri işleme, güvenli yazılım geliştirme, test otomasyonu, CI/CD ve yapay zekâ destekli yazılım mühendisliği.',
     skills: [
       { k: 'Diller ve Framework’ler', v: 'C#, .NET 10, .NET 8, .NET Framework, ASP.NET Core Web API, Blazor, WPF, SQL, JavaScript, HTML/CSS, PowerShell, React' },
       { k: 'Backend ve API', v: 'REST API tasarımı, API versioning, SDK ve NuGet geliştirme, Dependency Injection, Refit, FluentValidation, SignalR, Worker Services, sistem entegrasyonu' },

@@ -13,7 +13,7 @@ The site is a static, bilingual (English / Turkish) Astro site. It has a WebGL s
 - **Signature scene.** One stack of layers travels on a scroll-linked camera path: from the hero, through an exploded view, into an interactive architecture blueprint. Each component is a real button with keyboard support.
 - **Engineering Lab.** A deterministic simulation of an event pipeline running in the browser: worker failure, redelivery, failover, retries, a dead-letter queue, bursts, correlation alerts and backpressure. All data is synthetic, and the page says so.
 - **Selected Work.** Three personal products with real screenshots and links, plus four engineering studies. Each project has its own case-study page in both languages (14 pages).
-- **Résumé.** Downloadable PDFs (EN/TR) generated from the same content as the site, plus printable résumé pages.
+- **Resume.** Downloadable PDFs (EN/TR) generated from the same content as the site, plus printable resume pages.
 
 ## Technology
 
@@ -31,7 +31,7 @@ No UI framework, no analytics, no third-party scripts, no external requests at r
 
 ```mermaid
 flowchart LR
-  content["src/content<br/>en.ts · tr.ts · shared.ts<br/>(typed copy)"] --> pages["src/pages<br/>home · case studies · résumé · 404<br/>sitemap · robots"]
+  content["src/content<br/>en.ts · tr.ts · shared.ts<br/>(typed copy)"] --> pages["src/pages<br/>home · case studies · resume · 404<br/>sitemap · robots"]
   pages --> build["astro build"]
   build --> dist["dist/<br/>static HTML, CSS, JS, images"]
   build --> headers["scripts/build-headers.mjs<br/>CSP hashes → dist/_headers"]
@@ -108,7 +108,7 @@ npm run preview    # http://127.0.0.1:4500
 - `SITE_URL` sets the origin used in canonical, `hreflang`, sitemap, robots and Open Graph URLs. Without it the build points at the local preview, and `release:check` fails on purpose. See `.env.example`.
 - `npm run build` also writes `dist/_headers` with the security headers: a CSP that allows only hashed inline scripts, Referrer-Policy, Permissions-Policy, frame protection, HSTS, and long-lived caching for fingerprinted assets.
 - `release:check` fails if the build still points at a local address. It also checks for missing SEO files, the headers, source maps, prototype code and personal data that must not be published.
-- `npm run resume` regenerates the résumé PDFs in `public/resume/` from the site content (run it after a build; it serves `dist/` itself and copies the PDFs into it).
+- `npm run resume` regenerates the resume PDFs in `public/resume/` from the site content (run it after a build; it serves `dist/` itself and copies the PDFs into it).
 
 ## Testing
 
@@ -146,6 +146,6 @@ flowchart LR
 
 Copyright © 2026 Özgenur Özcan. All rights reserved.
 
-This repository is public so that the code can be read and reviewed. No license is granted: the source code, design, text, images and résumé may not be copied, modified or redistributed without written permission.
+This repository is public so that the code can be read and reviewed. No license is granted: the source code, design, text, images and resume may not be copied, modified or redistributed without written permission.
 
 Third-party components keep their own licenses. The three web fonts are distributed under the SIL Open Font License 1.1; their notices and full license text are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

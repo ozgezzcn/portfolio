@@ -42,7 +42,7 @@ export interface ArchNodeCopy {
 export interface RoleCopy {
   title: string;
   summary: string;
-  /** One sentence naming the products (used by the résumé). */
+  /** One sentence naming the products (used by the resume). */
   products?: string;
   /** The same products at public-product level, shown as a pair in the timeline. */
   productList?: { name: string; what: string }[];

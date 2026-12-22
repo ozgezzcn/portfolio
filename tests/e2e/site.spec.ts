@@ -131,7 +131,7 @@ test('architecture components are buttons that focus the scene', async ({ page }
   await page.screenshot({ path: `${SHOTS}/architecture-1440-focus.png` });
 });
 
-test('résumé downloads exist, are PDFs and pages link to them', async ({ page, request }) => {
+test('resume downloads exist, are PDFs and pages link to them', async ({ page, request }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   for (const [sel, href] of [['.hero__cta a[download]', '/resume/Ozgenur-Ozcan-Resume-EN.pdf']] as const) {
     await expect(page.locator(sel)).toHaveAttribute('href', href);
