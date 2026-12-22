@@ -2,10 +2,10 @@ import type { Dictionary } from './types';
 
 export const en: Dictionary = {
   meta: {
-    title: 'Özgenur Özcan — Software Engineer · C# / .NET, Backend & Security Products',
+    title: 'Özgenur Özcan | Software Engineer · C# / .NET, Backend & Security Products',
     description:
       'Software engineer with 4+ years in C# and .NET: enterprise backends, APIs and SDKs, event-driven pipelines and cybersecurity products (SIEM, log management, database activity monitoring).',
-    caseTitle: (name) => `${name} — Case study · Özgenur Özcan`,
+    caseTitle: (name) => `${name} | Case study · Özgenur Özcan`,
   },
   a11y: {
     skip: 'Skip to content',
@@ -19,7 +19,7 @@ export const en: Dictionary = {
   },
   nav: {
     menu: 'Menu',
-    resume: 'Résumé',
+    resume: 'Resume',
     switchTo: 'Türkçe',
     chapters: [
       { id: 'signal', n: '01', label: 'Signal', hint: 'Who I am and what I build' },
@@ -28,7 +28,7 @@ export const en: Dictionary = {
       { id: 'lab', n: '04', label: 'Lab', hint: 'A live event-pipeline simulation' },
       { id: 'work', n: '05', label: 'Work', hint: 'Products, proofs of concept, projects' },
       { id: 'approach', n: '06', label: 'Approach', hint: 'How I work, education' },
-      { id: 'contact', n: '07', label: 'Contact', hint: 'Email, LinkedIn, GitHub, résumé' },
+      { id: 'contact', n: '07', label: 'Contact', hint: 'Email, LinkedIn, GitHub, resume' },
     ],
   },
   hero: {
@@ -41,7 +41,7 @@ export const en: Dictionary = {
     lede:
       'I build the backend of security products: event-processing pipelines, the APIs and SDKs other teams build on, and the modernization of enterprise software to current .NET.',
     ctaWork: 'Explore my work',
-    ctaResume: 'Download résumé',
+    ctaResume: 'Download Resume',
     ctaContact: 'Contact',
   },
   architecture: {
@@ -61,7 +61,7 @@ export const en: Dictionary = {
         title: 'SDK & NuGet',
         role: 'Typed integration layer',
         problem: 'Product teams needed one typed, tested way to call the platform’s REST and Elasticsearch services.',
-        built: 'Engineered core service clients of a reusable .NET 8 SDK, published through NuGet and covered by automated tests.',
+        built: 'Built core service clients of a reusable .NET 8 SDK, published through NuGet and covered by automated tests.',
       },
       api: {
         title: 'Backend & APIs',
@@ -296,7 +296,7 @@ export const en: Dictionary = {
   },
   work: {
     title: 'Selected Work',
-    lede: 'Three products I designed and built on my own, and four engineering studies that sit close to my professional work.',
+    lede: 'Three products I designed and built on my own, and four engineering studies closely related to my professional work.',
     labels: { purpose: 'Purpose', problem: 'Problem', approach: 'Approach', stack: 'Technologies', results: 'Verified', status: 'Status' },
     demo: 'Live demo',
     source: 'Source',
@@ -432,14 +432,14 @@ export const en: Dictionary = {
     email: 'Email',
     linkedin: 'LinkedIn',
     github: 'GitHub',
-    resume: 'Résumé',
+    resume: 'Resume',
     resumeMeta: 'English',
     footer: 'Designed and built by me.',
     builtWith: 'Astro, TypeScript and hand-written WebGL. No trackers.',
     top: 'Back to top',
   },
   resume: {
-    title: 'Résumé',
+    title: 'Resume',
     download: 'Download PDF',
     summaryTitle: 'Professional summary',
     experienceTitle: 'Professional experience',
@@ -448,7 +448,7 @@ export const en: Dictionary = {
     educationTitle: 'Education',
     certificationsTitle: 'Certifications',
     summary:
-      'Software Engineer with 4+ years of professional experience in C# and .NET, specializing in enterprise software architecture, backend and full-stack development, API and SDK design, system integration, and application modernization. Extensive hands-on experience in enterprise cybersecurity platforms, including SIEM, log management, and database activity monitoring. Core competencies include event-driven architecture, real-time data processing, secure software development, automated testing, CI/CD, and AI-assisted software engineering.',
+      'Software engineer with 4+ years of professional experience in C# and .NET, working on enterprise software architecture, backend and full-stack development, API and SDK design, system integration and application modernization. Hands-on experience with enterprise cybersecurity platforms: SIEM, log management and database activity monitoring. Main areas: event-driven architecture, real-time data processing, secure software development, automated testing, CI/CD and AI-assisted software engineering.',
     skills: [
       { k: 'Languages & Frameworks', v: 'C#, .NET 10, .NET 8, .NET Framework, ASP.NET Core Web API, Blazor, WPF, SQL, JavaScript, HTML/CSS, PowerShell, React' },
       { k: 'Backend & APIs', v: 'REST API design, API versioning, SDK and NuGet development, Dependency Injection, Refit, FluentValidation, SignalR, Worker Services, system integration' },

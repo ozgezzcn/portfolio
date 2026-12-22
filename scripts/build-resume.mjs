@@ -1,4 +1,4 @@
-// Generates the downloadable résumé PDFs from the built /resume pages (no phone number by design).
+// Generates the downloadable resume PDFs from the built /resume pages (no phone number by design).
 // Usage: npm run build && npm run resume   → writes public/resume/*.pdf and copies them into dist/.
 import http from 'node:http';
 import fs from 'node:fs';

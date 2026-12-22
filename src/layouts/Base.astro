@@ -25,8 +25,8 @@ const alt = otherLocale(locale);
 const altHref = new URL(localePath(alt, path), site).href;
 const enHref = new URL(localePath('en', path), site).href;
 const ogAlt = locale === 'tr'
-  ? 'Özgenur Özcan — Yazılım Mühendisi · C# / .NET, Backend ve Siber Güvenlik Ürünleri'
-  : 'Özgenur Özcan — Software Engineer · C# / .NET, Backend and Security Products';
+  ? 'Özgenur Özcan, Yazılım Mühendisi · C# / .NET, Backend ve Siber Güvenlik Ürünleri'
+  : 'Özgenur Özcan, Software Engineer · C# / .NET, Backend and Security Products';
 const ogImage = new URL(`/og/og-${locale}.png`, site).href;
 const ld = jsonLd.length ? JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLd }).replace(/</g, '\\u003c') : '';
 ---

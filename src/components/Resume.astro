@@ -1,6 +1,6 @@
 ---
 /**
- * Web résumé, print-styled (A4). The source of the downloadable PDF (scripts/build-resume.mjs).
+ * Web resume, print-styled (A4). The source of the downloadable PDF (scripts/build-resume.mjs).
  * Deliberately omits the phone number that appears on the private CV.
  */
 import '../styles/global.css';
@@ -20,7 +20,7 @@ const cvProjects = projects.filter((p) => ['nats', 'hybrid', 'kibana', 'siem', '
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{person.name} — {r.title}</title>
+    <title>{person.name} | {r.title}</title>
     <meta name="description" content={t.meta.description} />
     <meta name="robots" content="noindex" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

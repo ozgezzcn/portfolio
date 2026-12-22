@@ -4,7 +4,7 @@ import { LOCALES } from '../content/types';
 import { htmlLang, localePath } from '../i18n';
 
 /**
- * Indexable pages only (the résumé print pages and 404 are noindex), each with its language
+ * Indexable pages only (the resume print pages and 404 are noindex), each with its language
  * alternates, so search engines pair /x and /tr/x. No dependency: the page list is small and static.
  */
 export const GET: APIRoute = ({ site }) => {
