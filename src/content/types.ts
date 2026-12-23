@@ -8,7 +8,7 @@ export const LOCALES = ['en', 'tr'] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export type ChapterId = 'signal' | 'architecture' | 'experience' | 'lab' | 'work' | 'approach' | 'contact';
-export type ProjectId = 'kesfiyat' | 'walio' | 'kelmino' | 'nats' | 'hybrid' | 'kibana' | 'siem';
+export type ProjectId = 'telemgrid' | 'kesfiyat' | 'walio' | 'kelmino' | 'nats' | 'hybrid' | 'kibana' | 'siem';
 export type ArchNodeId = 'api' | 'sdk' | 'modular' | 'pipeline' | 'broker' | 'search' | 'sql' | 'realtime';
 export type RoleId = 'karmasis' | 'aras' | 'aras-intern';
 
@@ -64,6 +64,22 @@ export interface ProjectCopy {
   screens?: string[];
   /** Alt text / caption per gallery image, keyed by image file stem. */
   captions?: Record<string, string>;
+  /** Extended case study (featured platform only): modules, flow, decisions, evidence, limits. */
+  detail?: ProjectDetail;
+}
+
+/** Sections of an extended case study. Every claim maps to the project's release notes and test reports. */
+export interface ProjectDetail {
+  vision: string;
+  modules: { name: string; what: string }[];
+  flow: { step: string; detail: string }[];
+  architectureAlt: string;
+  engineering: { title: string; body: string }[];
+  verification: { k: string; v: string }[];
+  verificationNote: string;
+  limits: string[];
+  videoNote: string;
+  privateNote: string;
 }
 
 export interface Principle {
@@ -221,12 +237,29 @@ export interface Dictionary {
     studiesLede: string;
     /** States what the public demo is, so platform support is never read as a store release. */
     webDemo: string;
+    featuredTitle: string;
+    featuredLede: string;
+    /** Link to a public showcase repository (screens and docs, no source). */
+    showcase: string;
+    /** Link to the demo video on the case study. */
+    video: string;
   };
   caseStudy: {
     overview: string;
     screensTitle: string;
     diagramTitle: string;
     labLink: string;
+    visionTitle: string;
+    modulesTitle: string;
+    flowTitle: string;
+    architectureTitle: string;
+    engineeringTitle: string;
+    verificationTitle: string;
+    limitsTitle: string;
+    videoTitle: string;
+    galleryTitle: string;
+    /** Alt text of a captioned screenshot: names the screen, the caption describes it. */
+    screenAlt: (product: string, screen: string) => string;
   };
   approach: {
     title: string;

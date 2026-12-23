@@ -70,5 +70,85 @@
     "caption": "Result screen with the learning card for the solved word: part of speech, definition and save action.",
     "width": 780,
     "height": 1688
+  },
+  {
+    "project": "telemgrid",
+    "file": "telemgrid/01-field-discovery-dark.png",
+    "source": "release-screenshots",
+    "caption": "Log Explorer: indexed-field counts, severity histogram and the matching events (synthetic workspace).",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "project": "telemgrid",
+    "file": "telemgrid/02-security-overview-dark.png",
+    "source": "release-screenshots",
+    "caption": "Security overview: open detections, incidents, detections over time and top entities.",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "project": "telemgrid",
+    "file": "telemgrid/03-detection-detail-light.png",
+    "source": "release-screenshots",
+    "caption": "Detection detail: the rule, its MITRE ATT&CK mapping and the evidence events behind it.",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "project": "telemgrid",
+    "file": "telemgrid/04-incident-dark.png",
+    "source": "release-screenshots",
+    "caption": "Incident: linked detections, status, notes and a timeline with its audit history.",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "project": "telemgrid",
+    "file": "telemgrid/05-intelligence-light.png",
+    "source": "release-screenshots",
+    "caption": "Intelligence: log volume and error rate per bucket, compared with the workspace’s own baseline.",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "project": "telemgrid",
+    "file": "telemgrid/06-anomaly-detail-dark.png",
+    "source": "release-screenshots",
+    "caption": "Anomaly detail: actual value, expected range, robust z-score and the baseline period, explained in plain text.",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "project": "telemgrid",
+    "file": "telemgrid/07-dashboard-light.png",
+    "source": "release-screenshots",
+    "caption": "Custom dashboard: stat tiles, event volume, severity distribution and top services.",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "project": "telemgrid",
+    "file": "telemgrid/08-trace-waterfall-dark.png",
+    "source": "release-screenshots",
+    "caption": "Trace waterfall: spans with timings, linked to the logs of each span.",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "project": "telemgrid",
+    "file": "telemgrid/09-pipeline-health-light.png",
+    "source": "release-screenshots",
+    "caption": "Pipeline health: ingest and index rates, queue depth, index latency, retries and dead letters.",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "project": "telemgrid",
+    "file": "telemgrid/10-live-tail-dark.png",
+    "source": "release-screenshots",
+    "caption": "Live Tail: new events as they are accepted, marked pending until they are indexed.",
+    "width": 1440,
+    "height": 900
   }
 ]

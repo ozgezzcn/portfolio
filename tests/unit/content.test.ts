@@ -46,9 +46,21 @@ describe('content', () => {
   });
 
   it('only claims screenshots that exist on disk', () => {
-    for (const p of projects.filter((x) => x.visual === 'screens')) {
+    for (const p of projects.filter((x) => x.visual !== 'diagram')) {
       const dir = path.resolve('src/assets/projects', p.id);
       expect(fs.readdirSync(dir).filter((f) => f.endsWith('.png')).length).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('keeps the featured platform honest and complete in both locales', () => {
+    const p = projects.find((x) => x.id === 'telemgrid')!;
+    expect(p.repo).toBeUndefined(); // the source is private: no link to it
+    expect(p.showcase).toMatch(/^https:\/\/github\.com\/ozgezzcn\/telemgrid-showcase$/);
+    expect(fs.existsSync(path.resolve('public', p.video!.src.slice(1)))).toBe(true);
+    for (const c of Object.values(p.video!.captions)) expect(fs.readFileSync(path.resolve('public', c.slice(1)), 'utf8')).toMatch(/^WEBVTT/);
+    for (const d of [en.work.projects.telemgrid.detail!, tr.work.projects.telemgrid.detail!]) {
+      expect(d.modules).toHaveLength(16);
+      expect(d.limits.join(' ')).toMatch(/Webhook/i);
     }
   });
 

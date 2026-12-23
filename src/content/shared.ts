@@ -65,12 +65,20 @@ export interface ProjectMeta {
   stack: string[];
   demo?: string;
   repo?: string;
-  /** 'screens' = real screenshots of the live app; 'diagram' = original schematic (no public build). */
-  visual: 'screens' | 'diagram';
+  /** Public showcase repository: screens, video and docs only; the source stays private. */
+  showcase?: string;
+  /** Demo video served from public/ (the case study plays it). */
+  video?: { src: string; captions: { en: string; tr: string }; seconds: number };
+  /**
+   * 'screens' = real screenshots of the live app in phone frames; 'diagram' = original schematic
+   * (no public build); 'desktop' = real screenshots of a web platform in a browser frame.
+   */
+  visual: 'screens' | 'diagram' | 'desktop';
   featured: boolean;
 }
 
 export const projects: ProjectMeta[] = [
+  { id: 'telemgrid', slug: 'telemgrid', name: 'TelemGrid', kind: 'personal', stack: ['C#', '.NET 10', 'ASP.NET Core', 'NATS JetStream', 'OpenSearch', 'PostgreSQL', 'React', 'TypeScript', 'Docker Compose'], showcase: 'https://github.com/ozgezzcn/telemgrid-showcase', video: { src: '/media/telemgrid-demo.webm', captions: { en: '/media/telemgrid-demo.en.vtt', tr: '/media/telemgrid-demo.tr.vtt' }, seconds: 88 }, visual: 'desktop', featured: true },
   { id: 'kesfiyat', slug: 'kesfiyat', name: 'Keşfiyat', kind: 'product', stack: ['React Native', 'Expo', 'TypeScript', 'SQLite'], demo: 'https://kesfiyat.ozgenurozcan.com', repo: 'https://github.com/ozgezzcn/kesfiyat', visual: 'screens', featured: true },
   { id: 'nats', slug: 'event-driven-alert-processing', name: 'Event-Driven Alert Processing', kind: 'poc', stack: ['.NET 10', 'NATS JetStream', 'Docker Compose', 'xUnit'], visual: 'diagram', featured: true },
   { id: 'walio', slug: 'walio', name: 'Walio', kind: 'product', stack: ['React Native', 'Expo', 'TypeScript', 'SQLite'], demo: 'https://walio.ozgenurozcan.com', repo: 'https://github.com/ozgezzcn/walio', visual: 'screens', featured: true },

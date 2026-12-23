@@ -144,7 +144,7 @@ test('resume downloads exist, are PDFs and pages link to them', async ({ page, r
 });
 
 test('every case study renders in both languages', async ({ page }) => {
-  const slugs = ['kesfiyat', 'walio', 'kelmino', 'event-driven-alert-processing', 'hybrid-cloud-ui-architecture', 'mini-kibana', 'siem-frontend'];
+  const slugs = ['telemgrid', 'kesfiyat', 'walio', 'kelmino', 'event-driven-alert-processing', 'hybrid-cloud-ui-architecture', 'mini-kibana', 'siem-frontend'];
   for (const prefix of ['', '/tr']) {
     for (const s of slugs) {
       const problems = watch(page);
@@ -162,7 +162,50 @@ test('every case study renders in both languages', async ({ page }) => {
   await fullPageShot(page, `${SHOTS}/case-nats-390-full.png`);
 });
 
-for (const route of ['/', '/tr/', '/work/kesfiyat/', '/tr/work/event-driven-alert-processing/', '/resume/']) {
+test('TelemGrid case study: video, captions, screens, showcase link and language switch', async ({ page, request }) => {
+  for (const [prefix, lang] of [['', 'en'], ['/tr', 'tr']] as const) {
+    const problems = watch(page);
+    await page.goto(`${prefix}/work/telemgrid/`, { waitUntil: 'networkidle' });
+    await expect(page.locator('h1')).toHaveText('TelemGrid');
+    const video = page.locator('#demo video');
+    await expect(video).toHaveAttribute('preload', 'none');
+    const src = await video.locator('source').getAttribute('src');
+    const head = await request.get(src!, { headers: { Range: 'bytes=0-3' } });
+    expect([200, 206]).toContain(head.status());
+    expect((await head.body()).subarray(0, 4).toString('hex')).toBe('1a45dfa3'); // WebM/EBML magic
+    const track = video.locator('track');
+    await expect(track).toHaveAttribute('srclang', lang);
+    expect((await (await request.get((await track.getAttribute('src'))!)).text()).startsWith('WEBVTT')).toBe(true);
+    // Every image on the page has loaded (no broken screenshot, poster or diagram).
+    await page.evaluate(() => Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.decode().catch(() => undefined); })));
+    const broken = await page.evaluate(() => [...document.images].filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.currentSrc || i.src));
+    expect(broken).toEqual([]);
+    expect(await page.locator('.case__grid li').count()).toBe(9);
+    await expect(page.locator('a[href="https://github.com/ozgezzcn/telemgrid-showcase"]').first()).toBeVisible();
+    await expect(page.locator('a[href*="github.com/ozgezzcn/telemgrid"]:not([href$="-showcase"])')).toHaveCount(0);
+    await expect(page.locator('a[href="#demo"]').first()).toBeVisible();
+    expect(problems).toEqual([]);
+  }
+  // Home: the featured platform leads Selected Work and links to the case study and the demo anchor.
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#work-featured')).toBeVisible();
+  await expect(page.locator('#p-telemgrid')).toHaveText('TelemGrid');
+  await expect(page.locator('#work a[href="/work/telemgrid/#demo"]')).toHaveCount(1);
+  await expect(page.locator('#work a[href="/work/telemgrid/"]')).toHaveCount(1);
+  // Language switch keeps the case study.
+  await page.goto('/work/telemgrid/', { waitUntil: 'domcontentloaded' });
+  await page.locator('a[hreflang="tr"]').first().click();
+  await expect(page).toHaveURL(/\/tr\/work\/telemgrid\/$/);
+  for (const w of [1440, 390]) {
+    await page.setViewportSize({ width: w, height: heightFor(w) });
+    await page.goto('/work/telemgrid/', { waitUntil: 'networkidle' });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    await fullPageShot(page, `${SHOTS}/case-telemgrid-${w}-full.png`);
+  }
+});
+
+for (const route of ['/', '/tr/', '/work/kesfiyat/', '/tr/work/event-driven-alert-processing/', '/work/telemgrid/', '/tr/work/telemgrid/', '/resume/']) {
   for (const w of [1440, 390]) {
     test(`axe ${route} @${w}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -258,7 +301,7 @@ test('rapid anchor jumps settle on the last target, back/forward restore the cha
 test('SEO: unique titles, canonical/hreflang pairs, Open Graph, JSON-LD, sitemap and robots', async ({ page, request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);
-  expect(locs.length).toBe(16); // EN/TR home + 7 case studies × 2
+  expect(locs.length).toBe(18); // EN/TR home + 8 case studies × 2
   expect(await (await request.get('/robots.txt')).text()).toMatch(/Sitemap: .*\/sitemap\.xml/);
   const titles = new Set<string>();
   for (const path of locs) {

@@ -9,6 +9,9 @@ import Header from './Header.astro';
 import ProjectVisual from './work/ProjectVisual.astro';
 import ProjectLinks from './work/ProjectLinks.astro';
 import Screens from './work/Screens.astro';
+import Browser from './work/Browser.astro';
+import architecture from '../assets/projects/telemgrid-architecture.svg';
+import { getImage } from 'astro:assets';
 import { toneStyle } from './work/product';
 import type { Locale } from '../content/types';
 import { projects, type ProjectMeta } from '../content/shared';
@@ -23,20 +26,28 @@ const cs = t.caseStudy;
 const c = w.projects[project.id];
 const idx = projects.indexOf(project);
 const next = projects[(idx + 1) % projects.length]!;
-const shots = project.visual === 'screens' ? shotsFor(project.id) : [];
+const shots = project.visual === 'diagram' ? [] : shotsFor(project.id);
+const desktop = project.visual === 'desktop';
+const d = c.detail;
+const video = project.video;
+// Poster: the second screen (not the hero above it) as a resized WebP, so the page never ships the full-size PNG for it.
+const poster = video && shots[1] ? await getImage({ src: shots[1].src, width: 1280, format: 'webp' }) : undefined;
 const caption = (file: string, fallback: string) => c.captions?.[file.split('/')[1]!.replace('.png', '')] ?? fallback;
 const pad = (n: number) => String(n).padStart(2, '0');
 // Status lines of studies already start with the kind ("Proof of concept · …"); do not repeat it.
 const kind = w.kinds[project.kind];
 const metaTail = c.status.startsWith(kind) ? c.status.slice(kind.length).replace(/^\s*·\s*/, '') : c.status;
 const sections = [
+  ...(d ? [{ k: cs.visionTitle, body: d.vision }] : []),
   { k: w.labels.problem, body: c.problem },
   { k: w.labels.approach, body: c.approach },
 ];
+// Numbering of the extended sections continues after the problem/approach/verified sheet.
+const n0 = sections.length + 1;
 ---
 <Base locale={locale} title={t.meta.caseTitle(project.name)} description={`${project.name}: ${c.tagline} ${c.purpose}`} bodyClass="case-page">
   <Header locale={locale} />
-  <main id="content" tabindex="-1" class:list={['case', { 'case--product': shots.length > 0 }]} style={toneStyle(project.id)}>
+  <main id="content" tabindex="-1" class:list={['case', { 'case--product': shots.length > 0, 'case--desktop': desktop }]} style={toneStyle(project.id)}>
     <div class="case__light" aria-hidden="true"></div>
 
     <header class="wrap case__head">
@@ -50,13 +61,19 @@ const sections = [
         <div class="case__intro">
           <p class="case__purpose">{c.purpose}</p>
           <ProjectLinks project={project} locale={locale} caseLink={false} />
-          {shots.length > 0 && <p class="case__note">{w.webDemo}</p>}
+          {shots.length > 0 && !desktop && <p class="case__note">{w.webDemo}</p>}
+          {d && <p class="case__note">{d.privateNote}</p>}
         </div>
       </div>
     </header>
 
     <div class="wrap case__visual">
-      {shots.length > 0 ? (
+      {desktop && shots[0] ? (
+        <figure class="case__hero">
+          <Browser src={shots[0].src} alt={cs.screenAlt(project.name, c.screens?.[0] ?? '')} bar={project.name} eager sizes="(max-width: 1240px) 94vw, 1160px" />
+          <figcaption class="case__herocap">{caption(shots[0].file, shots[0].caption)}</figcaption>
+        </figure>
+      ) : shots.length > 0 ? (
         <>
           <div class="case__stage">
             <Screens shots={shots} alts={shots.map(() => '')} labels={c.screens} eager caption={cs.screensTitle} />
@@ -74,6 +91,17 @@ const sections = [
         </div>
       )}
     </div>
+
+    {video && d && (
+      <section class="wrap case__video" id="demo" aria-labelledby="demo-title">
+        <h2 class="case__h" id="demo-title">{cs.videoTitle}</h2>
+        <video class="case__player" controls preload="none" playsinline width="1440" height="900" poster={poster?.src}>
+          <source src={video.src} type="video/webm" />
+          <track kind="captions" src={video.captions[locale]} srclang={locale} label={locale === 'tr' ? 'Türkçe' : 'English'} default />
+        </video>
+        <p class="case__note">{d.videoNote} <a class="link" href={video.src} download>{video.src.split('/').pop()}</a></p>
+      </section>
+    )}
 
     <div class="wrap case__body">
       <aside class="case__facts" aria-labelledby="facts-title">
@@ -101,8 +129,60 @@ const sections = [
           <h2 class="case__h"><span class="mono" aria-hidden="true">{pad(sections.length + 1)}</span>{w.labels.results}</h2>
           <ul class="case__results">{c.results.map((r) => <li>{r}</li>)}</ul>
         </section>
+        {d && (
+          <>
+            <section class="case__sec">
+              <h2 class="case__h"><span class="mono" aria-hidden="true">{pad(n0 + 1)}</span>{cs.modulesTitle}</h2>
+              <dl class="case__modules">{d.modules.map((m) => <div><dt>{m.name}</dt><dd>{m.what}</dd></div>)}</dl>
+            </section>
+            <section class="case__sec">
+              <h2 class="case__h"><span class="mono" aria-hidden="true">{pad(n0 + 2)}</span>{cs.flowTitle}</h2>
+              <ol class="case__flow">{d.flow.map((f) => <li><b>{f.step}</b><span>{f.detail}</span></li>)}</ol>
+            </section>
+            <section class="case__sec">
+              <h2 class="case__h"><span class="mono" aria-hidden="true">{pad(n0 + 3)}</span>{cs.engineeringTitle}</h2>
+              <dl class="case__modules">{d.engineering.map((m) => <div><dt>{m.title}</dt><dd>{m.body}</dd></div>)}</dl>
+            </section>
+            <section class="case__sec">
+              <h2 class="case__h"><span class="mono" aria-hidden="true">{pad(n0 + 4)}</span>{cs.verificationTitle}</h2>
+              <div>
+                <dl class="case__table">{d.verification.map((r) => <div><dt>{r.k}</dt><dd>{r.v}</dd></div>)}</dl>
+                <p class="case__note">{d.verificationNote}</p>
+              </div>
+            </section>
+            <section class="case__sec">
+              <h2 class="case__h"><span class="mono" aria-hidden="true">{pad(n0 + 5)}</span>{cs.limitsTitle}</h2>
+              <ul class="case__limits">{d.limits.map((l) => <li>{l}</li>)}</ul>
+            </section>
+          </>
+        )}
       </div>
     </div>
+
+    {d && (
+      <section class="wrap case__arch" aria-labelledby="arch-title">
+        <h2 class="case__h" id="arch-title">{cs.architectureTitle}</h2>
+        <figure class="case__archfig" tabindex="0" aria-labelledby="arch-title">
+          <img src={architecture.src} width={architecture.width} height={architecture.height} alt={d.architectureAlt} loading="lazy" decoding="async" />
+        </figure>
+      </section>
+    )}
+
+    {desktop && shots.length > 1 && (
+      <section class="wrap case__gallery" aria-labelledby="gallery-title">
+        <h2 class="case__h" id="gallery-title">{cs.galleryTitle}</h2>
+        <ul class="case__grid">
+          {shots.slice(1).map((s, i) => (
+            <li>
+              <figure>
+                <Browser src={s.src} alt={cs.screenAlt(project.name, c.screens?.[i + 1] ?? '')} sizes="(max-width: 760px) 92vw, (max-width: 1240px) 46vw, 580px" widths={[480, 720, 960, 1200]} />
+                <figcaption>{caption(s.file, s.caption)}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
     <nav class="wrap case__next" aria-label={w.next}>
       <a href={localePath(locale, `/work/${next.slug}/`)}>
@@ -162,6 +242,34 @@ const sections = [
   .case__results li::before {
     content: ''; position: absolute; left: 3px; top: 0.45em; width: 11px; height: 6px;
     border-left: 1.5px solid var(--p-text, var(--cyan)); border-bottom: 1.5px solid var(--p-text, var(--cyan)); transform: rotate(-45deg);
+  }
+
+  /* ---- Extended case study (featured platform) ---- */
+  .case__hero { max-width: 1160px; margin: 0 auto; }
+  .case__herocap, .case__grid figcaption { margin-top: 14px; font-size: 15px; line-height: 1.55; color: var(--muted); }
+  .case__herocap { text-align: center; }
+  .case__video { margin-top: clamp(56px, 7vw, 104px); max-width: 1160px; display: grid; gap: 16px; }
+  .case__player { width: 100%; height: auto; aspect-ratio: 1440 / 900; border-radius: 12px; background: #0b1019; box-shadow: 0 0 0 1px var(--line-strong); }
+  .case__modules, .case__table { margin: 0; display: grid; gap: 14px; }
+  .case__modules dt { font: 600 16px/1.4 var(--display); color: var(--text); }
+  .case__modules dd, .case__table dd { margin: 4px 0 0; font-size: 16px; line-height: 1.6; color: var(--muted); max-width: 64ch; }
+  .case__table > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4px 24px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .case__table dt { font-size: 15.5px; color: var(--text); }
+  .case__table dd { margin: 0; }
+  .case__flow { list-style: none; counter-reset: step; display: grid; gap: 14px; }
+  .case__flow li { counter-increment: step; display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 8px; font-size: 16px; line-height: 1.6; color: var(--muted); }
+  .case__flow li::before { content: counter(step, decimal-leading-zero); grid-row: span 2; font: 500 12px/1.9 var(--mono); color: var(--cyan); }
+  .case__flow b { font-weight: 600; color: var(--text); }
+  .case__limits { display: grid; gap: 10px; padding-left: 20px; font-size: 16px; line-height: 1.6; color: var(--muted); }
+  .case__arch, .case__gallery { margin-top: clamp(64px, 8vw, 120px); display: grid; gap: 20px; }
+  .case__archfig { margin: 0; padding: clamp(8px, 1.5vw, 20px); border-radius: 12px; background: #f8fafc; box-shadow: 0 0 0 1px var(--line-strong); overflow-x: auto; }
+  .case__archfig:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+  .case__archfig img { display: block; width: 100%; min-width: 640px; height: auto; }
+  .case__grid { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 4vw, 56px) clamp(24px, 3vw, 40px); }
+  .case__grid figure { margin: 0; }
+  @media (max-width: 760px) {
+    .case__grid { grid-template-columns: 1fr; }
+    .case__table > div { grid-template-columns: 1fr; }
   }
 
   .case__next { margin-block: clamp(80px, 10vw, 140px) clamp(56px, 7vw, 96px); }
