@@ -16,7 +16,8 @@ ok([301, 302, 307, 308].includes(http.status) && http.headers.get('location')?.s
 // Pages from the sitemap, plus pages that are deliberately not in it.
 const sitemap = await (await get(`${base}/sitemap.xml`)).text();
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-ok(locs.length === 16 && locs.every((l) => l.startsWith(`${base}/`)), `sitemap: ${locs.length} URLs on ${base}`);
+// EN/TR home + 8 case studies × 2.
+ok(locs.length === 18 && locs.every((l) => l.startsWith(`${base}/`)), `sitemap: ${locs.length} URLs on ${base}`);
 const robots = await (await get(`${base}/robots.txt`)).text();
 ok(/Allow: \//.test(robots) && robots.includes(`Sitemap: ${base}/sitemap.xml`), 'robots.txt allows crawling and names the sitemap');
 
