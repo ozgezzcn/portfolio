@@ -9,10 +9,12 @@ const t = getDict(locale);
 const arrow = '<svg viewBox="0 0 16 16" aria-hidden="true" class="btn__icon"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 ---
 <div class="plinks">
+  {project.video && <a class="btn btn--primary" href={caseLink ? localePath(locale, `/work/${project.slug}/#demo`) : '#demo'}>{t.work.video}</a>}
+  {project.showcase && <a class="btn" href={project.showcase} target="_blank" rel="noopener">{t.work.showcase}<Fragment set:html={arrow} /><span class="visually-hidden"> {t.a11y.newTab}</span></a>}
   {project.demo && <a class="btn btn--primary" href={project.demo} target="_blank" rel="noopener">{t.work.demo}<Fragment set:html={arrow} /><span class="visually-hidden"> {t.a11y.newTab}</span></a>}
   {project.repo && <a class="btn" href={project.repo} target="_blank" rel="noopener">{t.work.source}<Fragment set:html={arrow} /><span class="visually-hidden"> {t.a11y.newTab}</span></a>}
   {caseLink && <a class="btn btn--ghost" href={localePath(locale, `/work/${project.slug}/`)}>{t.work.caseStudy}<span class="visually-hidden">: {project.name}</span></a>}
-  {!project.demo && !project.repo && <p class="plinks__none">{t.work.noPublic}</p>}
+  {!project.demo && !project.repo && !project.showcase && <p class="plinks__none">{t.work.noPublic}</p>}
 </div>
 <style>
   .plinks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

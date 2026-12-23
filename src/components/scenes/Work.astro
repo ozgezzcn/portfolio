@@ -15,6 +15,7 @@ interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = getDict(locale);
 const w = t.work;
+const featured = projects.filter((p) => p.visual === 'desktop');
 const products = projects.filter((p) => p.visual === 'screens');
 const studies = projects.filter((p) => p.visual === 'diagram');
 const [lead, ...rest] = studies;
@@ -28,9 +29,41 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <p class="lede">{w.lede}</p>
     </header>
 
+    {featured.length > 0 && (
+      <section class="group" aria-labelledby="work-featured">
+        <div class="group__head">
+          <h3 class="group__title" id="work-featured"><span class="mono" aria-hidden="true">A</span>{w.featuredTitle}</h3>
+          <p class="group__lede">{w.featuredLede}</p>
+        </div>
+        {featured.map((p, i) => {
+          const c = w.projects[p.id];
+          return (
+            <article class="feature" aria-labelledby={`p-${p.id}`}>
+              <div class="feature__head">
+                <p class="film__meta mono"><span class="film__n">{pad(i + 1)}</span>{w.kinds[p.kind]}<span aria-hidden="true">·</span>{c.status}</p>
+                <h4 class="film__name" id={`p-${p.id}`}>{p.name}</h4>
+                <p class="film__tag">{c.tagline}</p>
+              </div>
+              <div class="feature__visual"><ProjectVisual project={p} locale={locale} /></div>
+              <div class="feature__body">
+                <dl class="brief">
+                  <div><dt>{w.labels.problem}</dt><dd>{c.brief.problem}</dd></div>
+                  <div><dt>{w.labels.approach}</dt><dd>{c.brief.approach}</dd></div>
+                </dl>
+                <div>
+                  <p class="stack"><span class="visually-hidden">{w.labels.stack}: </span>{p.stack.map((s) => <span>{s}</span>)}</p>
+                  <ProjectLinks project={p} locale={locale} />
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+    )}
+
     <section class="group" aria-labelledby="work-products">
       <div class="group__head">
-        <h3 class="group__title" id="work-products"><span class="mono" aria-hidden="true">A</span>{w.productsTitle}</h3>
+        <h3 class="group__title" id="work-products"><span class="mono" aria-hidden="true">B</span>{w.productsTitle}</h3>
         <p class="group__lede">{w.productsLede}</p>
       </div>
 
@@ -41,7 +74,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <li class:list={['film', { 'film--flip': i % 2 === 1 }]} style={toneStyle(p.id)}>
               <article class="film__in" aria-labelledby={`p-${p.id}`}>
                 <div class="film__head">
-                  <p class="film__meta mono"><span class="film__n">{pad(i + 1)}</span>{w.kinds[p.kind]}</p>
+                  <p class="film__meta mono"><span class="film__n">{pad(featured.length + i + 1)}</span>{w.kinds[p.kind]}</p>
                   <h4 class="film__name" id={`p-${p.id}`}>{p.name}</h4>
                   <p class="film__tag">{c.tagline}</p>
                 </div>
@@ -65,7 +98,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     <section class="group group--studies" aria-labelledby="work-studies">
       <div class="group__head">
-        <h3 class="group__title" id="work-studies"><span class="mono" aria-hidden="true">B</span>{w.studiesTitle}</h3>
+        <h3 class="group__title" id="work-studies"><span class="mono" aria-hidden="true">C</span>{w.studiesTitle}</h3>
         <p class="group__lede">{w.studiesLede}</p>
       </div>
 
@@ -73,7 +106,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <article class="study-lead" aria-labelledby={`p-${lead.id}`}>
           <div class="study-lead__visual"><ProjectVisual project={lead} locale={locale} /></div>
           <div class="study-lead__text">
-            <p class="film__meta mono"><span class="film__n">{pad(products.length + 1)}</span>{w.projects[lead.id].status}</p>
+            <p class="film__meta mono"><span class="film__n">{pad(featured.length + products.length + 1)}</span>{w.projects[lead.id].status}</p>
             <h4 class="study-lead__name" id={`p-${lead.id}`}>{lead.name}</h4>
             <p class="film__tag">{w.projects[lead.id].tagline}</p>
             <dl class="brief">
@@ -93,7 +126,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <li class="study">
               <a class="study__link" href={localePath(locale, `/work/${p.slug}/`)}>
                 <ProjectVisual project={p} locale={locale} />
-                <span class="film__meta mono"><span class="film__n">{pad(products.length + 2 + i)}</span>{w.kinds[p.kind]}</span>
+                <span class="film__meta mono"><span class="film__n">{pad(featured.length + products.length + 2 + i)}</span>{w.kinds[p.kind]}</span>
                 <span class="study__name">{p.name}</span>
                 <span class="study__tag">{c.tagline}</span>
                 <span class="stack">{p.stack.map((s) => <span>{s}</span>)}</span>
@@ -151,6 +184,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .stack { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 20px 0 24px; font: 500 12.5px/1.4 var(--mono); letter-spacing: 0.02em; color: var(--blue-text); }
   .stack > span:not(.visually-hidden) + span::before { content: '/'; margin: 0 10px; color: var(--faint); }
 
+  /* ---- Featured platform: a wide browser frame between the title and the brief ---- */
+  .feature { position: relative; isolation: isolate; margin-top: clamp(40px, 6vw, 72px); }
+  .feature::before {
+    content: ''; position: absolute; z-index: -1; inset: -8% -40vw; pointer-events: none;
+    background: radial-gradient(40% 44% at 50% 55%, rgba(61, 123, 255, 0.12), transparent 70%);
+  }
+  .feature__visual { margin-top: clamp(28px, 4vw, 48px); }
+  .feature__body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 clamp(32px, 5vw, 88px); align-items: start; margin-top: clamp(8px, 2vw, 20px); }
+  .feature .film__tag { max-width: 44ch; }
+
   /* ---- Engineering studies ---- */
   .study-lead {
     display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 88px); align-items: center;
@@ -177,6 +220,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .film__visual { margin: 28px auto 8px; width: min(100%, 560px); }
     .film::before, .film--flip::before { background: radial-gradient(60% 30% at 50% 45%, rgba(var(--p-glow), 0.12), transparent 70%); }
     .study-lead { grid-template-columns: 1fr; }
+    .feature__body { grid-template-columns: minmax(0, 1fr); }
     .studies { grid-template-columns: 1fr; max-width: 560px; }
   }
   @media (min-width: 640px) and (max-width: 1023px) {

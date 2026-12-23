@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00.000 --> 00:06.500
+Overview: health of the API, PostgreSQL, NATS JetStream, OpenSearch and the processing worker.
+
+00:06.500 --> 00:13.000
+Log Explorer: filtering to errors, with field counts and the severity histogram.
+
+00:13.000 --> 00:19.000
+Event inspector: fields, attributes and resource of one error event.
+
+00:19.000 --> 00:28.500
+Dashboards: the list, then a dashboard with stat tiles and charts.
+
+00:28.500 --> 00:35.000
+Alerts: a firing and a resolved alert.
+
+00:35.000 --> 00:41.500
+Alert detail: the rule as it fired, state transitions and the evaluations around the alert.
+
+00:41.500 --> 00:48.000
+Alert rules: schedule, state, health and the next evaluation of each rule.
+
+00:48.000 --> 00:54.000
+Security overview: open detections, incidents and top entities.
+
+00:54.000 --> 00:57.500
+Detections: repeated failed sign-ins per user, with their event windows.
+
+00:57.500 --> 01:00.500
+Intelligence: log volume and error-rate signals for the workspace.
+
+01:00.500 --> 01:07.000
+Anomaly detail: actual value, expected range, robust z-score and baseline, explained.
+
+01:07.000 --> 01:13.500
+Pipeline health: ingest and index rates, queue depth, latency, retries and dead letters.
+
+01:13.500 --> 01:28.000
+Live Tail: new events as they are accepted, pending until indexed. All data is synthetic.

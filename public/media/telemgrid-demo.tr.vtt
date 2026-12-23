@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00.000 --> 00:06.500
+Genel bakış: API, PostgreSQL, NATS JetStream, OpenSearch ve işleme worker'ının durumu.
+
+00:06.500 --> 00:13.000
+Log Explorer: hatalara filtreleme, alan sayıları ve seviye histogramı.
+
+00:13.000 --> 00:19.000
+Olay inceleyici: bir hata olayının alanları, nitelikleri ve kaynağı.
+
+00:19.000 --> 00:28.500
+Dashboard'lar: liste, ardından istatistik kutuları ve grafikleri olan bir dashboard.
+
+00:28.500 --> 00:35.000
+Alarmlar: tetiklenmiş ve çözülmüş birer alarm.
+
+00:35.000 --> 00:41.500
+Alarm detayı: tetiklendiği andaki kural, durum geçişleri ve alarm çevresindeki değerlendirmeler.
+
+00:41.500 --> 00:48.000
+Alarm kuralları: her kuralın takvimi, durumu, sağlığı ve sıradaki değerlendirmesi.
+
+00:48.000 --> 00:54.000
+Güvenlik genel bakışı: açık detection'lar, incident'lar ve öne çıkan entity'ler.
+
+00:54.000 --> 00:57.500
+Detection'lar: kullanıcı başına tekrarlanan başarısız oturum açma denemeleri ve olay pencereleri.
+
+00:57.500 --> 01:00.500
+Intelligence: workspace için log hacmi ve hata oranı sinyalleri.
+
+01:00.500 --> 01:07.000
+Anomali detayı: gerçek değer, beklenen aralık, robust z-score ve baz dönem, açıklamasıyla.
+
+01:07.000 --> 01:13.500
+Pipeline sağlığı: ingest ve indeksleme hızları, kuyruk derinliği, gecikme, retry'lar ve dead letter'lar.
+
+01:13.500 --> 01:28.000
+Live Tail: kabul edilen yeni olaylar, indekslenene kadar beklemede görünür. Tüm veriler sentetiktir.
